@@ -98,8 +98,14 @@
 </head>
 <body>
 
+  <!-- Global Sticky Promotional Ticker -->
+  {% include "partials/promo_ticker.html" %}
+
   <!-- Main Content -->
   {% block content %}{% endblock %}
+
+  <!-- Bumper Offer Promotional Modal -->
+  {% include "partials/bumper_offer_modal.html" %}
 
   <!-- Global Checkout Modal Include -->
   {% include "checkout_modal.html" %}
@@ -110,6 +116,7 @@
 
   <!-- Core Scripts -->
   <script src="{% static 'js/checkout.js' %}"></script>
+  <script src="{% static 'js/offer-campaign.js' %}" defer></script>
   <script src="{% static 'js/showcase-data.js' %}" defer></script>
   <script src="{% static 'js/showcase.js' %}" defer></script>
   <script src="{% static 'js/billing-workflow.js' %}" defer></script>

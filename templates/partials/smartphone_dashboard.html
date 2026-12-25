@@ -1,50 +1,56 @@
-<!-- Realistic Smartphone Frame with Nextora POS Mobile Dashboard -->
-<div class="phone-device-frame" role="img" aria-label="Nextora POS mobile dashboard showing daily sales of ₹24,850, 48 completed orders, payment breakdown, and quick actions">
+<!-- Compact Smartphone Mockup mirroring the real Nextora POS Android Dashboard with Demo Data -->
+<div class="phone-device-frame phone-device-frame--compact" role="img" aria-label="Nextora POS Android dashboard showing Nextora Cafe sales of ₹24,850, 48 orders, average bill ₹518, payment breakdown, and quick actions">
   <div class="phone-screen">
 
     <!-- Status Bar -->
     <div class="phone-status-bar" aria-hidden="true">
-      <span>1:24</span>
+      <span>4:21</span>
       <div class="phone-dynamic-island">
         <span class="phone-camera-lens"></span>
       </div>
       <div class="phone-status-icons">
         <span>5G</span>
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-        <span class="phone-battery-pill">77</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <span class="phone-battery-pill">50</span>
       </div>
     </div>
 
-    <!-- Nextora POS Mobile Dashboard Body -->
-    <div class="nx-app-body">
+    <!-- Nextora POS Android Dashboard Body -->
+    <div class="nx-app-body nx-app-body--compact">
+
+      <!-- Top Bar: Store, Security Shield, Admin Pill -->
       <div class="nx-app-topbar">
         <div class="nx-cafe-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Nextora Cafe</span>
+          <span>Nextora cafe</span>
         </div>
-        <div class="nx-user-pill">
-          <span>Admin</span>
+        <div class="nx-topbar-right">
+          <span class="nx-shield-dot" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </span>
+          <div class="nx-user-pill">Sai (Admin)</div>
         </div>
       </div>
 
       <!-- Context Header + New Bill -->
       <div class="nx-greeting-row">
         <div>
-          <div class="nx-date-label">Tuesday, 1 Dec</div>
+          <div class="nx-date-label">Friday, 25 December</div>
           <div class="nx-greeting-title">Daily summary</div>
+          <div class="nx-greeting-sub">How your restaurant is doing today</div>
         </div>
         <div class="nx-new-bill-btn">
           <span>New bill</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
         </div>
       </div>
 
-      <!-- 2x2 Metrics (mirrors real Android app layout & sage sales card) -->
+      <!-- 2x2 Metrics Grid (Demo Data) -->
       <div class="nx-metrics-grid">
         <div class="nx-metric-card nx-metric-card--highlight">
           <div class="nx-metric-label">Today's sales</div>
           <div class="nx-metric-val">₹24,850</div>
-          <div class="nx-metric-sub">Completed bills</div>
+          <div class="nx-metric-sub">From completed bills</div>
         </div>
         <div class="nx-metric-card">
           <div class="nx-metric-label">Today's orders</div>
@@ -52,28 +58,28 @@
           <div class="nx-metric-sub">Bills completed</div>
         </div>
         <div class="nx-metric-card">
-          <div class="nx-metric-label">Average bill</div>
+          <div class="nx-metric-label">Average order</div>
           <div class="nx-metric-val">₹518</div>
           <div class="nx-metric-sub">Per completed bill</div>
         </div>
         <div class="nx-metric-card">
-          <div class="nx-metric-label">Cancelled</div>
+          <div class="nx-metric-label">Cancelled bills</div>
           <div class="nx-metric-val">2</div>
           <div class="nx-metric-sub">Excluded from sales</div>
         </div>
       </div>
 
-      <!-- Payment Breakdown -->
-      <div class="nx-section-card">
+      <!-- Payment Breakdown Card -->
+      <div class="nx-section-card nx-section-card--compact">
         <div class="nx-card-head">
           <span>Payment breakdown</span>
-          <span class="nx-card-meta">48 bills</span>
+          <span class="nx-card-meta">Recorded payments</span>
         </div>
         <div class="nx-payment-list">
           <div class="nx-payment-row">
             <div class="nx-pay-left">
               <div class="nx-pay-icon">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
               </div>
               <div>
                 <div class="nx-pay-name">Cash</div>
@@ -82,10 +88,11 @@
             </div>
             <div class="nx-pay-amt">₹12,500</div>
           </div>
+
           <div class="nx-payment-row">
             <div class="nx-pay-left">
               <div class="nx-pay-icon">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               </div>
               <div>
                 <div class="nx-pay-name">UPI</div>
@@ -94,10 +101,11 @@
             </div>
             <div class="nx-pay-amt">₹9,850</div>
           </div>
+
           <div class="nx-payment-row">
             <div class="nx-pay-left">
               <div class="nx-pay-icon">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
               </div>
               <div>
                 <div class="nx-pay-name">Card</div>
@@ -109,73 +117,61 @@
         </div>
       </div>
 
-      <!-- Recent Receipt Ticket Preview (signature detail) -->
-      <div class="nx-section-card nx-receipt-slip">
-        <div class="nx-card-head">
-          <span>Latest KOT</span>
-          <span class="nx-receipt-id">#KOT-042 · Table 4</span>
+      <!-- Compact Quick Actions (mirrors real Android app) -->
+      <div class="nx-section-card nx-section-card--compact">
+        <div class="nx-card-head" style="margin-bottom: 6px;">
+          <span>Your counter, one click away</span>
         </div>
-        <div class="nx-receipt-lines">
-          <div class="nx-receipt-line">
-            <span>2 × Chicken curry</span>
-            <span>₹360</span>
-          </div>
-          <div class="nx-receipt-line">
-            <span>1 × Butter naan</span>
-            <span>₹60</span>
-          </div>
-          <div class="nx-receipt-line nx-receipt-line--total">
-            <span>Bill total</span>
-            <span>₹441</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Actions -->
-      <div class="nx-section-card">
-        <div class="nx-actions-list">
+        <div class="nx-actions-list nx-actions-list--compact">
           <div class="nx-action-row">
             <div class="nx-pay-left">
               <div class="nx-pay-icon">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               </div>
-              <span class="nx-pay-name">Create a new bill</span>
+              <div>
+                <div class="nx-pay-name">Create a new bill</div>
+                <div class="nx-pay-bills">Open your billing counter</div>
+              </div>
             </div>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="nx-action-arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="nx-action-arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
           </div>
           <div class="nx-action-row">
             <div class="nx-pay-left">
               <div class="nx-pay-icon">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
               </div>
-              <span class="nx-pay-name">Manage inventory</span>
+              <div>
+                <div class="nx-pay-name">Manage your menu</div>
+                <div class="nx-pay-bills">Prices, categories &amp; availability</div>
+              </div>
             </div>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="nx-action-arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="nx-action-arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
           </div>
         </div>
       </div>
+
     </div>
 
     <!-- Bottom Navigation -->
     <div class="nx-bottom-nav" aria-hidden="true">
       <div class="nx-bottom-nav-item active">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
         <span>Dashboard</span>
       </div>
       <div class="nx-bottom-nav-item">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         <span>Billing</span>
       </div>
       <div class="nx-bottom-nav-item">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
         <span>Bills</span>
       </div>
       <div class="nx-bottom-nav-item">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
         <span>Menu</span>
       </div>
       <div class="nx-bottom-nav-item">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         <span>More</span>
       </div>
     </div>

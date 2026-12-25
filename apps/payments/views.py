@@ -127,6 +127,12 @@ class CashfreeWebhookAPIView(APIView):
                             MetaCAPIService().send_purchase_event(order, request=request)
                         except Exception:
                             logger.exception("Meta CAPI dispatch failed for order %s", order.order_id)
+
+                        try:
+                            from apps.licensing.services.licensing_service import ensure_license_for_paid_order
+                            ensure_license_for_paid_order(order, actor='Cashfree Webhook')
+                        except Exception:
+                            logger.exception("Auto-licence issuance failed for order %s", order.order_id)
                 else:
                     logger.warning(
                         "Cashfree webhook re-verify did not confirm PAID/amount for %s (status=%s, amount_matched=%s)",

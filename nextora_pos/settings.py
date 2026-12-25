@@ -32,7 +32,20 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'nextora-pos-insecure-prod-key-
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get('ALLOWED_HOSTS', 'pos.nextoracreations.co.in,localhost,127.0.0.1').split(',')
+    if h.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://pos.nextoracreations.co.in,http://localhost:8000,http://127.0.0.1:8000',
+    ).split(',')
+    if o.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -53,6 +66,7 @@ INSTALLED_APPS = [
     'apps.payments',
     'apps.shipping',
     'apps.analytics',
+    'apps.licensing',
 ]
 
 MIDDLEWARE = [
@@ -96,10 +110,10 @@ DATABASES = {
 }
 
 # Optional PostgreSQL via DATABASE_URL if configured
-DATABASE_URL = os.environ.get('DATABASE_URL')
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 if DATABASE_URL:
     import dj_database_url
-    DATABASES['default'] = dj_database_url.parse(DATABASE_URL)
+    DATABASES['default'] = dj_database_url.parse(DATABASE_URL, conn_max_age=60, ssl_require=False)
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -130,8 +144,27 @@ REST_FRAMEWORK = {
     ],
 }
 
-# CORS configuration
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS configuration (strict allowlist in production; open only in DEBUG)
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+if not DEBUG:
+    CORS_ALLOWED_ORIGINS = [
+        o.strip()
+        for o in os.environ.get('CORS_ALLOWED_ORIGINS', 'https://pos.nextoracreations.co.in').split(',')
+        if o.strip()
+    ]
+
+# Production HTTPS / Cookie / Header Hardening (active when DEBUG=False)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = False
 
 # --- BUSINESS & CASHFREE CONFIGURATION ---
 NEXTORA_BRAND = {
@@ -142,7 +175,7 @@ NEXTORA_BRAND = {
     'SUPPORT_PHONE': '+91 76749 81970',
     'WHATSAPP_NUMBER': '917674981970',
     'DEFAULT_ANNUAL_PRICE': 5499,
-    'DEFAULT_ORIGINAL_PRICE': 5999,
+    'DEFAULT_ORIGINAL_PRICE': 8000,
     'HARDWARE_WORTH': 3000,
     'GST_PERCENTAGE': 18,
     'FREE_SHIPPING': True,
@@ -160,3 +193,12 @@ CASHFREE_RETURN_URL_BASE = os.environ.get('CASHFREE_RETURN_URL_BASE', '').strip(
 META_PIXEL_ID = os.environ.get('META_PIXEL_ID', '')
 META_ACCESS_TOKEN = os.environ.get('META_ACCESS_TOKEN', '')
 META_TEST_EVENT_CODE = os.environ.get('META_TEST_EVENT_CODE', '')
+
+# Central Licensing Server (Ed25519 signing key strictly in env — never commit!)
+LICENSING_ED25519_PRIVATE_KEY_B64 = os.environ.get('LICENSING_ED25519_PRIVATE_KEY_B64', '').strip()
+LICENSING_ED25519_PUBLIC_KEY_B64 = os.environ.get('LICENSING_ED25519_PUBLIC_KEY_B64', '').strip()
+LICENSING_ED25519_FINGERPRINT = os.environ.get('LICENSING_ED25519_FINGERPRINT', '').strip()
+LICENSING_ADMIN_API_TOKEN = os.environ.get('LICENSING_ADMIN_API_TOKEN', '').strip()
+LICENSING_OTP_PROVIDER = os.environ.get('LICENSING_OTP_PROVIDER', 'console').strip().lower()
+LICENSING_OFFLINE_GRACE_DAYS = int(os.environ.get('LICENSING_OFFLINE_GRACE_DAYS', '30'))
+LICENSING_MAX_REPLACEMENTS_PER_30_DAYS = int(os.environ.get('LICENSING_MAX_REPLACEMENTS_PER_30_DAYS', '3'))

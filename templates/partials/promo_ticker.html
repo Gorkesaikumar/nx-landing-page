@@ -1,0 +1,83 @@
+{% load static %}
+<!-- ==========================================================================
+     GLOBAL STICKY PROMOTIONAL TICKER (Component A)
+     ========================================================================== -->
+<div class="promo-ticker" id="promo-ticker" role="region" aria-label="Nextora POS promotional offer">
+  <div class="promo-ticker-inner">
+
+    <!-- Seamless horizontal marquee -->
+    <div class="promo-marquee-viewport" aria-label="Offer highlights">
+      <div class="promo-marquee-track">
+        <div class="promo-marquee-group">
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span>Big bumper offer — Nextora POS</span>
+          </span>
+          <span class="promo-marquee-item mono">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span><s class="promo-strike">₹8,000</s> now ₹5,499</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span>Save ₹2,501 (31% off)</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span>58mm thermal printer included</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span>2 thermal paper rolls included</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot" aria-hidden="true"></span>
+            <span>1-year software &amp; support</span>
+          </span>
+        </div>
+
+        <!-- Duplicate group for seamless infinite loop -->
+        <div class="promo-marquee-group" aria-hidden="true">
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot"></span>
+            <span>Big bumper offer — Nextora POS</span>
+          </span>
+          <span class="promo-marquee-item mono">
+            <span class="promo-marquee-dot"></span>
+            <span><s class="promo-strike">₹8,000</s> now ₹5,499</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot"></span>
+            <span>Save ₹2,501 (31% off)</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot"></span>
+            <span>58mm thermal printer included</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot"></span>
+            <span>2 thermal paper rolls included</span>
+          </span>
+          <span class="promo-marquee-item">
+            <span class="promo-marquee-dot"></span>
+            <span>1-year software &amp; support</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed right controls: Honest reservation countdown + Claim CTA -->
+    <div class="promo-ticker-controls">
+      <div class="promo-ticker-timer" data-offer-timer-wrap>
+        <span class="promo-timer-label" data-offer-status-label>Offer reservation</span>
+        <span class="promo-timer-value mono" data-offer-timer aria-live="off">10 : 00</span>
+      </div>
+      <div class="promo-ticker-expired mono" data-offer-expired-msg hidden>Offer window expired</div>
+
+      <button type="button" class="promo-ticker-cta" data-open-offer-modal>
+        <span>Claim now</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>

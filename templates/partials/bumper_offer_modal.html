@@ -1,0 +1,107 @@
+{% load static %}
+<!-- ==========================================================================
+     BUMPER OFFER PROMOTIONAL MODAL (Component B)
+     ========================================================================== -->
+<div class="offer-modal-overlay" id="bumper-offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" aria-hidden="true">
+  <div class="offer-modal-card" role="document">
+
+    <button type="button" class="offer-modal-close" data-close-offer-modal aria-label="Close promotional offer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="offer-modal-grid">
+
+      <!-- Left Column: Deep Forest Green Value Column -->
+      <div class="offer-modal-left">
+        <div class="offer-modal-brand">
+          <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="offer-modal-logo">
+          <span>Nextora POS</span>
+        </div>
+
+        <span class="offer-modal-badge">Exclusive bumper offer</span>
+
+        <h2 class="offer-modal-title" id="offer-modal-title">Your restaurant deserves smarter billing</h2>
+        <p class="offer-modal-sub">
+          Get everything you need to manage billing, kitchen orders, inventory, and daily profit in one Android POS package.
+        </p>
+
+        <ul class="offer-modal-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Complete restaurant billing software</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Kitchen order tickets (KOT)</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Inventory and stock tracking</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Expense and profit reports</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>58mm thermal printer included</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>2 thermal paper rolls</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>1-year software and support</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right Column: Receipt-Paper Price & Action Column -->
+      <div class="offer-modal-right">
+        <div class="offer-price-box">
+          <div class="offer-price-row-top">
+            <span class="offer-price-label">Regular price</span>
+            <s class="offer-price-regular mono">₹8,000</s>
+          </div>
+
+          <div class="offer-price-divider" aria-hidden="true"></div>
+
+          <div class="offer-price-current-label">Promotional package price</div>
+          <div class="offer-price-current mono">₹5,499</div>
+
+          <div class="offer-savings-row">
+            <span class="offer-savings-tag">Save ₹2,501</span>
+            <span class="offer-discount-tag mono">31% off</span>
+          </div>
+        </div>
+
+        <!-- Synchronized Offer Reservation Countdown -->
+        <div class="offer-countdown-box">
+          <div data-offer-timer-wrap>
+            <div class="offer-countdown-label" data-offer-status-label>Offer reservation expires in</div>
+            <div class="offer-countdown-value mono" data-offer-timer>10 : 00</div>
+          </div>
+          <div class="offer-countdown-expired" data-offer-expired-msg hidden>
+            This offer window has expired
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg btn-block" data-claim-offer-cta>
+          <span>Claim your ₹5,499 offer</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <div class="offer-modal-dismiss-row">
+          <button type="button" class="offer-secondary-link" data-close-offer-modal>Explore the product first</button>
+          <button type="button" class="offer-quiet-dismiss" data-close-offer-modal>No thanks, close</button>
+        </div>
+
+        <div class="offer-modal-footnote">
+          Visitor-specific 10-minute reservation window. Price validated on checkout.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

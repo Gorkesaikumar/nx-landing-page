@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My licence — Nextora POS</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body style="background:#F6F5F0;color:#141A16;font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;margin:0;">
+  <header style="background:#FFFFFF;border-bottom:1px solid #E2E4DE;">
+    <div style="max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#141A16;font-weight:600;">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" style="width:28px;height:28px;border-radius:6px;object-fit:cover;">
+        <span>Nextora POS</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="/track-order/" style="font-size:13px;color:#555E58;text-decoration:none;">Track order</a>
+        {% if authenticated %}
+        <form method="POST" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-sm btn-secondary">Sign out</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:960px;margin:0 auto;padding:36px 20px 64px;">
+    {% if messages %}
+    <div style="margin-bottom:20px;display:grid;gap:8px;">
+      {% for msg in messages %}
+      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not authenticated %}
+    <section style="max-width:440px;margin:28px auto;background:#FFFFFF;border:1px solid #E2E4DE;border-radius:12px;padding:28px;">
+      <h1 style="font-size:22px;font-weight:600;margin:0 0 6px;">Manage your licence</h1>
+      <p style="font-size:14px;color:#555E58;margin:0 0 22px;line-height:1.5;">
+        Verify your registered mobile number to view your purchased Nextora POS licence, download your signed certificate, or restore access on a new phone.
+      </p>
+
+      {% if not pending_mobile %}
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="send_otp">
+        <div class="form-group">
+          <label class="form-label" for="portal-mobile">Registered mobile number</label>
+          <input id="portal-mobile" type="tel" name="mobile_number" class="form-input mono" placeholder="10-digit mobile number" maxlength="10" required autocomplete="tel">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send verification code</button>
+      </form>
+      {% else %}
+      <div style="background:#F6F5F0;border:1px solid #E2E4DE;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+        <span>Code sent to <strong class="mono">+91 {{ pending_mobile }}</strong></span>
+        <form method="POST" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_mobile">
+          <button type="submit" style="background:none;border:none;color:#123B2A;font-size:12px;font-weight:600;cursor:pointer;padding:0;">Change</button>
+        </form>
+      </div>
+      {% if dev_otp %}
+      <div style="background:#EAF2EC;border:1px solid #C6DACB;border-radius:8px;padding:10px 12px;font-size:12px;color:#123B2A;margin-bottom:16px;">
+        Development OTP (console provider): <strong class="mono">{{ dev_otp }}</strong>
+      </div>
+      {% endif %}
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_otp">
+        <input type="hidden" name="mobile_number" value="{{ pending_mobile }}">
+        <div class="form-group">
+          <label class="form-label" for="portal-otp">6-digit verification code</label>
+          <input id="portal-otp" type="text" name="otp" class="form-input mono" placeholder="Enter 6-digit OTP" maxlength="6" required inputmode="numeric" autocomplete="one-time-code">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verify &amp; view my licence</button>
+      </form>
+      {% endif %}
+    </section>
+    {% else %}
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px;">
+      <div>
+        <h1 style="font-size:24px;font-weight:600;margin:0 0 4px;">Your Nextora POS licences</h1>
+        <p style="font-size:14px;color:#555E58;margin:0;">Verified account: <span class="mono">+91 {{ verified_mobile }}</span></p>
+      </div>
+    </div>
+
+    {% for lic in licenses %}
+    <section style="background:#FFFFFF;border:1px solid #E2E4DE;border-radius:12px;padding:22px;margin-bottom:18px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid #ECEEE9;">
+        <div>
+          <div style="font-size:12px;color:#555E58;margin-bottom:4px;">{{ lic.product_code }} · {{ lic.license_type }}</div>
+          <div class="mono" style="font-size:18px;font-weight:600;color:#123B2A;">{{ lic.license_key }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="admin-status admin-status--{{ lic.status|lower }}">
+            <span class="admin-status-dot"></span>
+            <span>{{ lic.get_status_display }}</span>
+          </span>
+          {% if lic.has_cert %}
+          <a href="?download={{ lic.license_uuid }}" class="btn btn-sm btn-primary">Download .nextora-license</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;padding:16px 0;">
+        <div>
+          <div style="font-size:12px;color:#555E58;">Expiry date</div>
+          <div class="mono" style="font-size:14px;font-weight:500;margin-top:2px;">{{ lic.expires_at|date:"d M Y"|default:"Perpetual" }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#555E58;">Device slots</div>
+          <div class="mono" style="font-size:14px;font-weight:500;margin-top:2px;">{{ lic.active_activations|length }} / {{ lic.max_devices }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:#555E58;">Active Installation ID</div>
+          <div class="mono" style="font-size:13px;font-weight:500;margin-top:2px;">
+            {% if lic.active_activations %}{{ lic.active_activations.0.installation_id }}{% else %}Not activated yet{% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+    {% empty %}
+    <section style="background:#FFFFFF;border:1px solid #E2E4DE;border-radius:12px;padding:28px;text-align:center;">
+      <p style="font-size:14px;color:#555E58;margin:0;">No Nextora POS licences are registered for <span class="mono">+91 {{ verified_mobile }}</span>.</p>
+    </section>
+    {% endfor %}
+
+    {% if licenses %}
+    <section style="background:#FFFFFF;border:1px solid #E2E4DE;border-radius:12px;padding:22px;margin-top:18px;">
+      <h2 style="font-size:16px;font-weight:600;margin:0 0 4px;">Restore or move to a new phone</h2>
+      <p style="font-size:13px;color:#555E58;margin:0 0 16px;">Reinstalled the app or replaced your device? Enter the new Device Installation ID shown inside Nextora POS to issue a signed replacement certificate.</p>
+      <form method="POST" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="recover_device">
+        <div>
+          <label class="form-label" for="new-inst-id">New Installation ID</label>
+          <input id="new-inst-id" type="text" name="new_installation_id" class="form-input mono" placeholder="NM-M-XXXX-XXXX-XXXX" required>
+        </div>
+        <div>
+          <label class="form-label" for="new-dev-name">Device name (optional)</label>
+          <input id="new-dev-name" type="text" name="device_name" class="form-input" placeholder="Counter phone">
+        </div>
+        <button type="submit" class="btn btn-primary">Restore licence</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if recoveries %}
+    <section style="background:#FFFFFF;border:1px solid #E2E4DE;border-radius:12px;margin-top:18px;overflow:hidden;">
+      <div style="padding:14px 18px;border-bottom:1px solid #ECEEE9;font-size:14px;font-weight:600;">Recovery history</div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Licence</th>
+              <th>Method</th>
+              <th>Previous device</th>
+              <th>New device</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in recoveries %}
+            <tr class="admin-table-row">
+              <td class="mono">{{ rec.license.license_key }}</td>
+              <td>{{ rec.get_recovery_method_display }}</td>
+              <td class="mono">{{ rec.previous_installation_id|default:"—" }}</td>
+              <td class="mono">{{ rec.new_installation_id }}</td>
+              <td>{{ rec.get_recovery_status_display }}</td>
+              <td class="mono">{{ rec.created_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>

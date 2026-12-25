@@ -98,9 +98,15 @@
           </div>
         </div>
 
-        <!-- Thermal-receipt-styled single-line package summary -->
+        <!-- Thermal-receipt-styled package summary with crossed-out ₹8,000 -->
         <div class="hero-pricing-summary">
-          <span class="hero-pricing-figure">₹5,499</span>
+          <div class="hero-pricing-stack">
+            <div class="hero-pricing-top">
+              <s class="price-strike mono">₹8,000</s>
+              <span class="price-save-pill">Save ₹2,501</span>
+            </div>
+            <span class="hero-pricing-figure">₹5,499</span>
+          </div>
           <span class="hero-pricing-sep" aria-hidden="true"></span>
           <span class="hero-pricing-note">1-year software, 58mm printer, 2 paper rolls &amp; support</span>
         </div>
@@ -130,16 +136,17 @@
 
 
 <!-- ==========================================================================
-     PACKAGE FACTS & BUILT-FOR USE CASES
+     PACKAGE FACTS STRIP
      ========================================================================== -->
-<section class="facts-section">
+<section class="facts-section facts-section--compact">
   <div class="container">
-
-    <!-- 4 Verifiable Package Facts -->
     <div class="facts-strip">
       <div class="fact-cell">
-        <div class="fact-value">₹5,499</div>
-        <div class="fact-label">Flat annual package price</div>
+        <div class="fact-value-row">
+          <s class="price-strike mono">₹8,000</s>
+          <span class="fact-value">₹5,499</span>
+        </div>
+        <div class="fact-label">Save ₹2,501 · Flat annual price</div>
       </div>
       <div class="fact-cell">
         <div class="fact-value">58mm</div>
@@ -154,8 +161,21 @@
         <div class="fact-label">Setup &amp; product support</div>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- 3 Operational Use Cases (replacing unverified testimonials) -->
+
+<!-- ==========================================================================
+     INCLUDED HARDWARE & SUPPORT (MOVED RIGHT AFTER PACKAGE FACTS STRIP)
+     ========================================================================== -->
+{% include "partials/product_bundle.html" %}
+
+
+<!-- ==========================================================================
+     BUILT-FOR USE CASES
+     ========================================================================== -->
+<section class="section surface-band" style="padding-top: 56px; padding-bottom: 56px;">
+  <div class="container">
     <div class="use-cases-grid">
       <article class="use-case-card">
         <div class="use-case-kicker">01 · Full-service dining</div>
@@ -175,7 +195,6 @@
         <p>Track active kitchen tickets from new to served, reprint slips when needed, and continue billing offline during Wi-Fi drops.</p>
       </article>
     </div>
-
   </div>
 </section>
 
@@ -487,12 +506,6 @@
 
 
 <!-- ==========================================================================
-     INCLUDED HARDWARE & SUPPORT
-     ========================================================================== -->
-{% include "partials/product_bundle.html" %}
-
-
-<!-- ==========================================================================
      PRICING (SINGLE AUTHORITATIVE RECEIPT-STYLED CARD)
      ========================================================================== -->
 <section class="section surface-band" id="pricing">
@@ -511,6 +524,10 @@
           <h3 class="pricing-title">Software, printer, paper &amp; support</h3>
         </div>
         <div class="pricing-figure-group">
+          <div class="pricing-compare-row">
+            <s class="price-strike mono">₹8,000</s>
+            <span class="price-save-pill">Save ₹2,501 · 31% off</span>
+          </div>
           <div class="pricing-price-main">₹5,499</div>
           <div class="pricing-price-sub">1 year full support included</div>
         </div>
@@ -707,7 +724,10 @@
       <div class="final-cta-panel">
         <div class="final-cta-price-row">
           <span class="final-cta-label">Complete package</span>
-          <span class="final-cta-price mono">₹5,499</span>
+          <div class="final-cta-price-group">
+            <s class="final-cta-strike mono">₹8,000</s>
+            <span class="final-cta-price mono">₹5,499</span>
+          </div>
         </div>
 
         <ul class="final-cta-list">
@@ -760,6 +780,7 @@
           <li><a href="#demo">Demo</a></li>
           <li><a href="#pricing">Pricing</a></li>
           <li><a href="/track-order/">Track order</a></li>
+          <li><a href="/my-licence/">My licence</a></li>
         </ul>
       </div>
 
@@ -795,7 +816,10 @@
 
     <div class="footer-bottom-bar">
       <div>&copy; 2026 Nextora Creations. All rights reserved.</div>
-      <div>Payments secured by Cashfree</div>
+      <div style="display: flex; align-items: center; gap: 20px;">
+        <span>Payments secured by Cashfree</span>
+        <a href="/admin-portal/login/">Admin login</a>
+      </div>
     </div>
 
   </div>
@@ -808,7 +832,10 @@
 <div class="sticky-mobile-cta-bar">
   <div>
     <div class="sticky-cta-label">Complete package</div>
-    <div class="sticky-cta-price mono">₹5,499</div>
+    <div class="sticky-cta-price-row">
+      <s class="price-strike mono">₹8,000</s>
+      <div class="sticky-cta-price mono">₹5,499</div>
+    </div>
   </div>
   <button type="button" class="btn btn-primary btn-sm btn-buy-now">
     <span>Buy now</span>

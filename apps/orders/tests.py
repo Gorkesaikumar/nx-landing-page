@@ -182,6 +182,64 @@ class NextoraPOSFlowTests(TestCase):
             email="buyer@example.com",
         )
 
+    def test_admin_portal_requires_staff_login(self):
+        # Unauthenticated dashboard & export redirect to login; detail API returns 401
+        resp = self.client.get('/admin-portal/')
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn('/admin-portal/login/', resp['Location'])
+
+        csv_resp = self.client.get('/admin-portal/export-csv/')
+        self.assertEqual(csv_resp.status_code, 302)
+
+        detail_resp = self.client.get('/admin-portal/orders/NX-MISSING/detail/')
+        self.assertEqual(detail_resp.status_code, 401)
+
+    def test_admin_login_and_detail_csv_export(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        User.objects.create_superuser('adminuser', 'admin@nextora.in', 'StrongTestPass!123')
+
+        order = Order.objects.create(
+            order_id='NX-20261225-BUYER1',
+            customer=self._create_customer(),
+            package=self.package,
+            package_name=self.package.name,
+            included_machine_title=self.package.included_machine_title,
+            base_amount=4660.17,
+            tax_amount=838.83,
+            delivery_fee=0,
+            total_amount=5499.00,
+            currency='INR',
+            status='PAID',
+            house_flat_no='42',
+            street_area='Park Street',
+            city='Hyderabad',
+            district='Hyderabad',
+            state='Telangana',
+            pincode='500001',
+        )
+
+        # Invalid password rejected
+        bad_login = self.client.post('/admin-portal/login/', {'username': 'adminuser', 'password': 'wrong'})
+        self.assertEqual(bad_login.status_code, 401)
+
+        # Valid login redirects to dashboard
+        good_login = self.client.post('/admin-portal/login/', {'username': 'adminuser', 'password': 'StrongTestPass!123'})
+        self.assertEqual(good_login.status_code, 302)
+
+        # Detail JSON returns full buyer/address/payment info
+        detail = self.client.get(f'/admin-portal/orders/{order.order_id}/detail/')
+        self.assertEqual(detail.status_code, 200)
+        payload = detail.json()
+        self.assertEqual(payload['customer']['full_name'], 'Test Buyer')
+        self.assertEqual(payload['address']['pincode'], '500001')
+
+        # CSV export downloads member details
+        csv_resp = self.client.get('/admin-portal/export-csv/?view=members')
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn('text/csv', csv_resp['Content-Type'])
+        self.assertIn('Test Buyer', csv_resp.content.decode('utf-8'))
+
     def test_pages_render_cleanly(self):
         endpoints = [
             '/',

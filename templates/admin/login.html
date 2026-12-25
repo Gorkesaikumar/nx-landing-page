@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — Nextora POS Admin</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body class="admin-login-body">
+  <main class="admin-login-shell">
+    <div class="admin-login-card">
+      <div class="admin-login-brand">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+        <span>Nextora POS</span>
+      </div>
+
+      <h1 class="admin-login-title">Admin sign in</h1>
+      <p class="admin-login-sub">View purchased members, payment details, and courier dispatch status.</p>
+
+      {% if error %}
+      <div class="admin-alert admin-alert--error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{% url 'admin_login' %}" class="admin-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username</label>
+          <input type="text" id="id_username" name="username" value="{{ username|default:'' }}" class="form-input" autocomplete="username" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" id="id_password" name="password" class="form-input" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 8px;">Sign in</button>
+      </form>
+
+      <div class="admin-login-footer">
+        <a href="/" class="admin-back-link">Back to storefront</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

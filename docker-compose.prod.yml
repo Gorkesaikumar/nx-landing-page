@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nextora_pos}
+      POSTGRES_USER: ${POSTGRES_USER:-nextora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nextora} -d ${POSTGRES_DB:-nextora_pos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # NOTE: PostgreSQL is intentionally NOT published to the host/public internet.
+    networks:
+      - internal
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nextora}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-nextora_pos}
+      DEBUG: "False"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Bound to loopback ONLY so Hostinger host Nginx terminates TLS safely.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - staticfiles_data:/app/staticfiles
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  staticfiles_data:
+
+networks:
+  internal:
+    driver: bridge

@@ -54,6 +54,12 @@ def _mark_order_paid_from_verification(order, verification_result, request=None)
         except Exception:
             logger.exception("Meta CAPI dispatch failed for order %s", locked_order.order_id)
 
+        try:
+            from apps.licensing.services.licensing_service import ensure_license_for_paid_order
+            ensure_license_for_paid_order(locked_order, actor='Cashfree Server Verification')
+        except Exception:
+            logger.exception("Auto-licence issuance failed for order %s", locked_order.order_id)
+
         return locked_order
 
 
