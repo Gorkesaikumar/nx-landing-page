@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Shipping &amp; Delivery Policy — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <div class="nav-brand-text">
+        <div class="nav-brand-title">NEXTORA <span class="nav-brand-badge">POS</span></div>
+        <span class="nav-brand-tagline">Billing | Inventory | Reports</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary">Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 40px;">
+      <h1 style="font-size: 32px; color: var(--color-text-primary); margin-bottom: 8px;">Shipping and Delivery Policy</h1>
+      <div style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px;">Effective Date: November 2026</div>
+
+      <div style="line-height: 1.7; font-size: 15px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 20px;">
+        <p>
+          At <strong>Nextora Creations</strong>, we take great pride in ensuring that your Nextora POS billing hardware arrives safely, securely, and without delay at your shop or commercial address.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">1. Shipping Coverage &amp; Delivery Charges</h3>
+        <p>
+          We provide <strong>FREE express doorstep shipping</strong> across all serviceable PIN codes across India. There are zero extra packaging, handling, or courier charges added during checkout.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">2. Order Processing &amp; Dispatch Timeline</h3>
+        <p>
+          Every billing machine undergoes quality checks and hardware diagnostics before dispatch. Orders placed before 3:00 PM IST on business days are dispatched on the same day. Orders placed after 3:00 PM or on Sundays/public holidays are dispatched within 24 business hours.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">3. Estimated Transit Times</h3>
+        <ul style="padding-left: 20px;">
+          <li><strong>Metro Cities (Delhi NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata):</strong> 2 to 3 business days.</li>
+          <li><strong>Tier-2 &amp; Tier-3 Cities:</strong> 3 to 5 business days.</li>
+          <li><strong>Rural / Special Logistics Areas:</strong> 5 to 7 business days.</li>
+        </ul>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">4. Shipment Tracking</h3>
+        <p>
+          The moment your parcel is picked up by our courier partners (Delhivery, Blue Dart, DTDC, India Post), an automated SMS and WhatsApp notification containing your Air Waybill (AWB) number and direct tracking URL is sent to your registered phone number. You can also track your shipment anytime on our <a href="/track-order/" style="color: var(--color-primary); font-weight: 700; text-decoration: underline;">Order Tracking Page</a>.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">5. Damaged or Tampered Parcels</h3>
+        <p>
+          If you receive a package that shows visible signs of tampering or severe transit damage, please do not accept the package from the courier agent, or document an unboxing video and immediately notify our support team at <strong>support@nextoracreations.co.in</strong> or via phone at <strong>+91 76749 81970</strong>. We will issue a free priority replacement dispatch immediately.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

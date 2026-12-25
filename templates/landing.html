@@ -1,0 +1,819 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ==========================================================================
+     NAVIGATION BAR
+     ========================================================================== -->
+<header class="navbar" id="site-header">
+  <div class="container nav-container">
+
+    <a href="/" class="nav-brand" aria-label="Nextora POS home">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <span class="nav-brand-title">Nextora POS</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <ul class="nav-links">
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#how-it-works" class="nav-link">How it works</a></li>
+        <li><a href="#specifications" class="nav-link">Hardware</a></li>
+        <li><a href="#demo" class="nav-link">Demo</a></li>
+        <li><a href="#pricing" class="nav-link">Pricing</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="https://wa.me/{{ brand.WHATSAPP_NUMBER }}?text=Hi%20Nextora%20Team%2C%20I%20am%20interested%20in%20the%20Nextora%20POS%20Package"
+         target="_blank" rel="noopener noreferrer"
+         class="nav-text-link desktop-only">
+        WhatsApp
+      </a>
+
+      <button type="button" class="btn btn-sm btn-primary btn-buy-now">
+        <span>Buy now</span>
+      </button>
+
+      <button type="button" class="hamburger-btn" id="btn-mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+    <ul class="mobile-nav-list">
+      <li><a href="#features" class="mobile-nav-link">Features</a></li>
+      <li><a href="#how-it-works" class="mobile-nav-link">How it works</a></li>
+      <li><a href="#specifications" class="mobile-nav-link">Hardware</a></li>
+      <li><a href="#demo" class="mobile-nav-link">Demo</a></li>
+      <li><a href="#pricing" class="mobile-nav-link">Pricing</a></li>
+      <li><a href="#faq" class="mobile-nav-link">FAQ</a></li>
+      <li><a href="/track-order/" class="mobile-nav-link">Track order</a></li>
+    </ul>
+    <button type="button" class="btn btn-primary btn-block btn-buy-now">Buy package — ₹5,499</button>
+  </div>
+</header>
+
+
+<!-- ==========================================================================
+     HERO SECTION
+     ========================================================================== -->
+<section class="section hero-section">
+  <div class="container">
+    <div class="hero-grid">
+
+      <!-- Left Column -->
+      <div class="hero-content">
+        <div class="hero-eyebrow">Android POS for restaurants &amp; cafes</div>
+
+        <h1 class="hero-title">
+          <span class="hero-title-line">Billing, kitchen orders</span>
+          <span class="hero-title-line">and thermal printing</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Run counter billing, KOT tickets, stock levels, daily expenses, and profit reports from one Android app — shipped with a 58mm thermal printer and two paper rolls.
+        </p>
+
+        <div class="hero-highlights-grid">
+          <div class="hero-highlight-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>GST &amp; thermal billing</span>
+          </div>
+          <div class="hero-highlight-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Kitchen order tickets (KOT)</span>
+          </div>
+          <div class="hero-highlight-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Inventory tracking</span>
+          </div>
+          <div class="hero-highlight-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Expense &amp; profit reports</span>
+          </div>
+        </div>
+
+        <!-- Thermal-receipt-styled single-line package summary -->
+        <div class="hero-pricing-summary">
+          <span class="hero-pricing-figure">₹5,499</span>
+          <span class="hero-pricing-sep" aria-hidden="true"></span>
+          <span class="hero-pricing-note">1-year software, 58mm printer, 2 paper rolls &amp; support</span>
+        </div>
+
+        <div class="hero-cta-group">
+          <button type="button" class="btn btn-primary btn-lg btn-buy-now">
+            <span>Buy package — ₹5,499</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+
+          <a href="https://wa.me/{{ brand.WHATSAPP_NUMBER }}?text=Hi%20Nextora%20Team%2C%20I%20am%20interested%20in%20the%20Complete%20Nextora%20POS%20Package%20(%E2%82%B95%2C499)"
+             target="_blank" rel="noopener noreferrer"
+             class="btn btn-secondary btn-lg">
+            <span>Chat on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Single calm product stage -->
+      <div class="hero-visual-stage">
+        {% include "partials/smartphone_dashboard.html" %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     PACKAGE FACTS & BUILT-FOR USE CASES
+     ========================================================================== -->
+<section class="facts-section">
+  <div class="container">
+
+    <!-- 4 Verifiable Package Facts -->
+    <div class="facts-strip">
+      <div class="fact-cell">
+        <div class="fact-value">₹5,499</div>
+        <div class="fact-label">Flat annual package price</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-value">58mm</div>
+        <div class="fact-label">Thermal printer included</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-value">2 rolls</div>
+        <div class="fact-label">Starter thermal paper included</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-value">1 year</div>
+        <div class="fact-label">Setup &amp; product support</div>
+      </div>
+    </div>
+
+    <!-- 3 Operational Use Cases (replacing unverified testimonials) -->
+    <div class="use-cases-grid">
+      <article class="use-case-card">
+        <div class="use-case-kicker">01 · Full-service dining</div>
+        <h3>Restaurants</h3>
+        <p>Assign tables, send dine-in KOT slips to the kitchen, split Cash, UPI, and Card bills, and review end-of-night sales summaries.</p>
+      </article>
+
+      <article class="use-case-card">
+        <div class="use-case-kicker">02 · Quick counter service</div>
+        <h3>Cafes &amp; bakeries</h3>
+        <p>Ring up takeaway orders in seconds, calculate cash change accurately, and monitor daily ingredient costs against revenue.</p>
+      </article>
+
+      <article class="use-case-card">
+        <div class="use-case-kicker">03 · High-volume prep</div>
+        <h3>Cloud kitchens &amp; QSRs</h3>
+        <p>Track active kitchen tickets from new to served, reprint slips when needed, and continue billing offline during Wi-Fi drops.</p>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     8 CORE MODULES
+     ========================================================================== -->
+<section class="section" id="features">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Capabilities</span>
+      <h2>Eight modules built for daily service</h2>
+      <p>Every tool sits inside one Android application so counter staff, kitchen teams, and owners work from the same numbers.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <!-- 1. Smart Billing -->
+      <article class="feature-card feature-card--wide">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Smart billing</h3>
+        </div>
+        <p>Create itemized GST bills via touch tiles or menu search and send them straight to the 58mm thermal printer.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span class="mono">Bill #NX-1042</span>
+            <span class="mono receipt-positive">Printed</span>
+          </div>
+          <div class="receipt-row receipt-row--muted">
+            <span>2 × Paneer tikka, 1 × Rice</span>
+            <span class="mono receipt-strong">₹630</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Inventory Management -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <h3>Inventory tracking</h3>
+        </div>
+        <p>Monitor raw materials and packaged stock across kg, pcs, and litres with low-stock warnings.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span>Arabica beans</span>
+            <span class="mono receipt-positive">18.5 kg</span>
+          </div>
+          <div class="receipt-row">
+            <span>Fresh paneer</span>
+            <span class="mono receipt-warning">3.2 kg low</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Kitchen Order Tickets -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <h3>Kitchen order tickets</h3>
+        </div>
+        <p>Generate KOT slips automatically when orders are placed, follow prep status, and reprint anytime.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span class="mono">KOT-108 · Table 7</span>
+            <span class="mono receipt-positive">Served</span>
+          </div>
+          <div class="receipt-row receipt-row--muted">
+            <span>1 × Butter chicken (less spicy)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Expense Calculator -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>
+          </div>
+          <h3>Expense tracking</h3>
+        </div>
+        <p>Log daily supplier purchases, dairy, gas, wages, and rent inside categorized cost ledgers.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span>Logged today</span>
+            <span class="mono receipt-negative">₹6,420</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Profit Calculator -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <h3>Profit calculator</h3>
+        </div>
+        <p>Compare net sales against material costs and operating expenses to read true profit margins.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span>Monthly net</span>
+            <span class="mono receipt-positive">₹48,650</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Business Analytics -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>Sales reports &amp; payment splits</h3>
+        </div>
+        <p>Review Cash, UPI, and Card shares, average bill values, cancelled orders, and export PDF summaries by date.</p>
+        <div class="feature-receipt-preview">
+          <div class="split-bar" aria-hidden="true">
+            <span class="split-bar-cash"></span>
+            <span class="split-bar-upi"></span>
+            <span class="split-bar-card"></span>
+          </div>
+          <div class="split-legend mono">
+            <span>Cash 50%</span>
+            <span>UPI 40%</span>
+            <span>Card 10%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7. GST & Invoice Management -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg>
+          </div>
+          <h3>GST &amp; invoices</h3>
+        </div>
+        <p>Automatic CGST, SGST, and IGST breakdowns printed on every bill with GSTR-ready report exports.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span>CGST 2.5% + SGST 2.5%</span>
+            <span class="mono receipt-strong">Ready</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Offline Billing -->
+      <article class="feature-card">
+        <div class="feature-card-head">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h3>Offline-ready billing</h3>
+        </div>
+        <p>Keep creating bills and printing KOT slips during internet outages using local device storage.</p>
+        <div class="feature-receipt-preview">
+          <div class="receipt-row">
+            <span>Local database</span>
+            <span class="mono receipt-positive">Always on</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     HOW IT WORKS
+     ========================================================================== -->
+<section class="section surface-band" id="how-it-works">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Onboarding</span>
+      <h2>Live at your counter in three steps</h2>
+      <p>Order directly online, receive the 58mm thermal printer by courier, and set up your menu with live onboarding help.</p>
+    </div>
+
+    <div class="process-steps-grid">
+      <div class="process-step-card">
+        <div class="process-step-num">01</div>
+        <h3>Order the package online</h3>
+        <p>Complete checkout in minutes. Your software license key is issued and your 58mm thermal printer ships with two paper rolls.</p>
+      </div>
+
+      <div class="process-step-card">
+        <div class="process-step-num">02</div>
+        <h3>Add menu &amp; pair printer</h3>
+        <p>Configure your dishes, prices, GST slabs, and tables with guided setup assistance over phone and WhatsApp.</p>
+      </div>
+
+      <div class="process-step-card">
+        <div class="process-step-num">03</div>
+        <h3>Bill orders &amp; track profit</h3>
+        <p>Print receipts, dispatch kitchen order tickets, and check daily sales, expenses, and net margins from your phone.</p>
+      </div>
+    </div>
+
+    <div class="section-cta-center">
+      <button type="button" class="btn btn-primary btn-lg btn-buy-now">
+        <span>Get started — ₹5,499</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     INTERACTIVE PRODUCT SHOWCASE
+     ========================================================================== -->
+{% include "partials/product_showcase.html" %}
+
+
+<!-- ==========================================================================
+     MOBILE BILLING WORKFLOW SHOWCASE
+     ========================================================================== -->
+{% include "partials/billing_showcase.html" %}
+
+
+<!-- ==========================================================================
+     BUSINESS BENEFITS
+     ========================================================================== -->
+<section class="section surface-band">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Daily operations</span>
+      <h2>Less counter friction, clearer margins</h2>
+      <p>Built for small and medium restaurants that want reliable billing and daily cost clarity without heavy hardware spend.</p>
+    </div>
+
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <h3>Cut manual tallying</h3>
+          <p>Replace handwritten slips and end-of-day calculator checks with clean itemized records.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <h3>Follow daily collections</h3>
+          <p>See exact Cash, UPI, and Card totals as each completed bill closes at the counter.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div>
+          <h3>Catch low stock early</h3>
+          <p>Spot running-low ingredients ahead of peak hours and reduce unrecorded wastage.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+        </div>
+        <div>
+          <h3>Organize operating costs</h3>
+          <p>Keep vendor payouts, utilities, rent, and staff wages in one searchable ledger.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+        </div>
+        <div>
+          <h3>Know real profitability</h3>
+          <p>Compare daily sales against material and operating costs without guesswork.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div>
+          <h3>Work across devices</h3>
+          <p>Run billing on Android tablets or phones and check reports from anywhere.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     INCLUDED HARDWARE & SUPPORT
+     ========================================================================== -->
+{% include "partials/product_bundle.html" %}
+
+
+<!-- ==========================================================================
+     PRICING (SINGLE AUTHORITATIVE RECEIPT-STYLED CARD)
+     ========================================================================== -->
+<section class="section surface-band" id="pricing">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Pricing</span>
+      <h2>One flat package, everything included</h2>
+      <p>No order commissions and no surprise hardware add-ons. Pay once for the complete annual bundle.</p>
+    </div>
+
+    <div class="pricing-card-wrapper">
+      <div class="pricing-receipt-head">
+        <div>
+          <div class="pricing-receipt-label">Complete Nextora POS package</div>
+          <h3 class="pricing-title">Software, printer, paper &amp; support</h3>
+        </div>
+        <div class="pricing-figure-group">
+          <div class="pricing-price-main">₹5,499</div>
+          <div class="pricing-price-sub">1 year full support included</div>
+        </div>
+      </div>
+
+      <div class="pricing-receipt-divider" aria-hidden="true"></div>
+
+      <div class="pricing-line-items">
+        <div class="pricing-line-row">
+          <span>Nextora POS software (1-year license)</span>
+          <span class="mono">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>58mm thermal receipt printer</span>
+          <span class="mono pricing-included-green">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>2 starter thermal paper rolls</span>
+          <span class="mono pricing-included-green">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>Kitchen order tickets (KOT)</span>
+          <span class="mono">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>Inventory, expense &amp; profit reports</span>
+          <span class="mono">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>Offline billing mode</span>
+          <span class="mono">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>1 year setup &amp; product support</span>
+          <span class="mono pricing-included-green">Included</span>
+        </div>
+        <div class="pricing-line-row">
+          <span>Courier delivery across India</span>
+          <span class="mono pricing-included-green">Included</span>
+        </div>
+      </div>
+
+      <div class="pricing-receipt-divider" aria-hidden="true"></div>
+
+      <div class="pricing-actions">
+        <button type="button" class="btn btn-primary btn-block btn-lg btn-buy-now">
+          <span>Buy now — ₹5,499</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <div class="pricing-meta-row">
+          <span>Secure checkout via Cashfree</span>
+          <span>Live order tracking</span>
+          <span>Instant software key</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     FAQ
+     ========================================================================== -->
+<section class="section" id="faq">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Questions</span>
+      <h2>Frequently asked questions</h2>
+      <p>Details on the Nextora POS package, included 58mm thermal printer, delivery, and setup support.</p>
+    </div>
+
+    <div class="faq-accordion-container">
+
+      <div class="faq-item active">
+        <button type="button" class="faq-question-btn" aria-expanded="true">
+          <span>What is Nextora POS?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Nextora POS is a billing and management platform built for restaurants, cafes, cloud kitchens, and retail counters. It handles fast bill creation, Kitchen Order Tickets (KOT), inventory tracking, expense logging, profit calculation, and sales reports.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>Which businesses can use Nextora POS?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Nextora POS works well for restaurants, cafes, bakeries, quick-service counters, food trucks, and cloud kitchens, as well as retail shops that need GST-ready thermal billing and daily profit tracking.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>Is the thermal printer included in the ₹5,499 package?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Yes. The complete Nextora POS package priced at ₹5,499 includes the 1-year software license, a 58mm direct thermal receipt printer, two starter thermal paper rolls, and one full year of setup and product support with courier delivery across India.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>How do I purchase Nextora POS?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Click any Buy now button on this page, enter your shop and delivery address, and pay securely through Cashfree. You receive immediate order confirmation and courier tracking details once dispatched.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>How long does delivery take?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Orders are dispatched within 24 business hours via express courier partners. Delivery typically takes 2 to 4 business days depending on your city, and you can track your shipment anytime from the Track order page.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>Which payment methods are supported?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Checkout runs through Cashfree Payment Gateway and supports major UPI apps (Google Pay, PhonePe, Paytm, BHIM), credit and debit cards (Visa, MasterCard, RuPay), and NetBanking.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>Does Nextora POS support Kitchen Order Tickets (KOT)?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Yes. KOT is built in. Orders generate tickets with table details, item quantities, and prep notes, and you can track orders through New, Preparing, and Served tabs or reprint a slip anytime.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>Does billing work without internet?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Yes. Nextora POS stores bills locally so your counter can continue creating orders and printing receipts even during Wi-Fi interruptions.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>What help do I get during setup?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Your package includes one full year of support over phone and WhatsApp for initial setup, menu configuration, thermal printer pairing, and everyday troubleshooting.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question-btn" aria-expanded="false">
+          <span>What happens after the first year?</span>
+          <svg class="faq-icon-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer-panel">
+          Your initial purchase covers 365 days of software usage, updates, and support. After the first year you can renew at standard annual rates with no lock-in, and the 58mm thermal printer remains yours to keep.
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     FINAL CALL TO ACTION
+     ========================================================================== -->
+<section class="final-cta-section">
+  <div class="container">
+    <div class="final-cta-inner">
+      <div class="final-cta-copy">
+        <h2>Ready to bring order to your counter</h2>
+        <p>Start billing, sending KOT tickets, and tracking daily profit with Nextora POS and your included 58mm thermal printer.</p>
+      </div>
+
+      <div class="final-cta-panel">
+        <div class="final-cta-price-row">
+          <span class="final-cta-label">Complete package</span>
+          <span class="final-cta-price mono">₹5,499</span>
+        </div>
+
+        <ul class="final-cta-list">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>58mm thermal printer &amp; 2 paper rolls</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>1 year software license &amp; support</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Doorstep courier delivery across India</span>
+          </li>
+        </ul>
+
+        <button type="button" class="btn final-cta-btn btn-block btn-lg btn-buy-now">
+          <span>Buy package — ₹5,499</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==========================================================================
+     FOOTER
+     ========================================================================== -->
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer-top-grid">
+
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="footer-logo-img">
+          <span class="footer-logo-text">Nextora POS</span>
+        </div>
+        <p>Billing, kitchen orders, inventory, and daily profit reporting for restaurants, cafes, and retail counters across India.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul class="footer-links-list">
+          <li><a href="#features">Capabilities</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#specifications">Hardware</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="/track-order/">Track order</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Policies</h4>
+        <ul class="footer-links-list">
+          <li><a href="/privacy-policy/">Privacy policy</a></li>
+          <li><a href="/terms-and-conditions/">Terms &amp; conditions</a></li>
+          <li><a href="/shipping-policy/">Shipping policy</a></li>
+          <li><a href="/refund-policy/">Refund policy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul class="footer-links-list">
+          <li>
+            <a href="https://wa.me/{{ brand.WHATSAPP_NUMBER }}?text=Hi%20Nextora%20Team%2C%20I%20need%20help%20with%20Nextora%20POS" target="_blank" rel="noopener noreferrer">
+              WhatsApp: +91 76749 81970
+            </a>
+          </li>
+          <li>
+            <a href="tel:{{ brand.SUPPORT_PHONE }}">{{ brand.SUPPORT_PHONE }}</a>
+          </li>
+          <li>
+            <a href="mailto:{{ brand.SUPPORT_EMAIL }}">{{ brand.SUPPORT_EMAIL }}</a>
+          </li>
+          <li class="footer-hours">Mon–Sat, 9:30 AM to 7:00 PM IST</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom-bar">
+      <div>&copy; 2026 Nextora Creations. All rights reserved.</div>
+      <div>Payments secured by Cashfree</div>
+    </div>
+
+  </div>
+</footer>
+
+
+<!-- ==========================================================================
+     STICKY MOBILE PURCHASE BAR
+     ========================================================================== -->
+<div class="sticky-mobile-cta-bar">
+  <div>
+    <div class="sticky-cta-label">Complete package</div>
+    <div class="sticky-cta-price mono">₹5,499</div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm btn-buy-now">
+    <span>Buy now</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+{% endblock %}

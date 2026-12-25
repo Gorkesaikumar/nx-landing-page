@@ -1,0 +1,106 @@
+{% load static %}
+<!-- ==========================================================================
+     MOBILE BILLING WORKFLOW SHOWCASE (ACTUAL ANDROID APP)
+     ========================================================================== -->
+<section class="section billing-showcase-section" id="demo">
+  <div class="container">
+
+    <div class="billing-showcase-card">
+      <div class="billing-showcase-grid">
+
+        <!-- Left Column: Workflow Summary & CTA -->
+        <div class="billing-info-col">
+          <span class="subtitle">Billing workflow</span>
+
+          <h2 class="billing-main-heading">
+            From menu selection to printed receipt
+          </h2>
+
+          <p class="billing-main-desc">
+            Take dine-in and takeaway orders, adjust quantities, send kitchen tickets, and settle Cash, UPI, or Card bills inside the Nextora POS Android app.
+          </p>
+
+          <div class="billing-highlights-grid">
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Fast menu selection</span>
+            </div>
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Dine-in &amp; takeaway</span>
+            </div>
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Cart &amp; discounts</span>
+            </div>
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Automatic bill total</span>
+            </div>
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Cash, UPI &amp; card</span>
+            </div>
+            <div class="billing-highlight-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>58mm thermal printing</span>
+            </div>
+          </div>
+
+          <div class="billing-cta-row">
+            <button type="button" class="btn btn-primary btn-lg btn-buy-now">
+              <span>Buy package — ₹5,499</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Real Android App Sequence -->
+        <div class="billing-phone-col">
+          <div class="bw-phone-frame">
+            <div class="bw-phone-screen" id="bw-phone-screen" aria-label="Nextora POS Android billing sequence">
+              <div class="bw-screen-slide active" data-bw-scene="0">
+                <img src="{% static 'images/billing-workflow/01-browse-menu.jpg' %}"
+                     alt="Browse menu screen with dine-in and takeaway switch and dish cards"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+              <div class="bw-screen-slide" data-bw-scene="1">
+                <img src="{% static 'images/billing-workflow/02-add-items.jpg' %}"
+                     alt="Add items screen with selected dish and cart bar"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+              <div class="bw-screen-slide" data-bw-scene="2">
+                <img src="{% static 'images/billing-workflow/03-manage-cart.jpg' %}"
+                     alt="Current order screen with quantity controls, notes, send KOT, and pay button"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+              <div class="bw-screen-slide" data-bw-scene="3">
+                <img src="{% static 'images/billing-workflow/04-complete-payment.jpg' %}"
+                     alt="Payment screen with cash, UPI, and card options"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+              <div class="bw-screen-slide" data-bw-scene="4">
+                <img src="{% static 'images/billing-workflow/05-calculate-change.jpg' %}"
+                     alt="Cash change calculation screen showing amount received and balance due"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+              <div class="bw-screen-slide" data-bw-scene="5">
+                <img src="{% static 'images/billing-workflow/06-payment-success.jpg' %}"
+                     alt="Completed payment receipt screen with bill reference and print button"
+                     class="bw-screenshot"
+                     decoding="async">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>

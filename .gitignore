@@ -1,0 +1,17 @@
+# Environment & Secrets (never commit!)
+.env
+.env.*
+!.env.example
+
+# Cashfree local skills cache
+.agent/skills/cashfree-skills/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*.log
+staticfiles/
+
+# Local OS files
+.DS_Store
+Thumbs.db

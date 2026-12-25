@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Privacy Policy — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <div class="nav-brand-text">
+        <div class="nav-brand-title">NEXTORA <span class="nav-brand-badge">POS</span></div>
+        <span class="nav-brand-tagline">Billing | Inventory | Reports</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary">Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 40px;">
+      <h1 style="font-size: 32px; color: var(--color-text-primary); margin-bottom: 8px;">Privacy Policy</h1>
+      <div style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px;">Last updated: November 2026</div>
+
+      <div style="line-height: 1.7; font-size: 15px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 20px;">
+        <p>
+          At <strong>Nextora Creations</strong> ("we", "our", or "us"), we operate the <strong>Nextora POS</strong> software and web platform. We are committed to protecting the privacy, security, and integrity of the personal information and business records you entrust to us.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">1. Information We Collect</h3>
+        <p>When you purchase Nextora POS or interact with our platform, we collect:</p>
+        <ul style="padding-left: 20px;">
+          <li><strong>Contact Details:</strong> Your full name, shop or business name, mobile phone number, and email address.</li>
+          <li><strong>Delivery Address:</strong> House or shop number, street name, city, district, state, and PIN code for hardware shipment dispatch.</li>
+          <li><strong>Transactional Records:</strong> Transaction reference IDs, order amount, and payment status received from our payment partner Cashfree. We do not store credit card numbers, debit card PINs, or UPI MPINs.</li>
+          <li><strong>Technical Identifiers:</strong> IP address, device browser type, and advertising attribution parameters (such as UTM source and Meta click IDs) to measure website performance.</li>
+        </ul>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">2. How We Use Your Information</h3>
+        <p>We use your information exclusively to:</p>
+        <ul style="padding-left: 20px;">
+          <li>Process your purchase and deliver your software activation credentials.</li>
+          <li>Package, test, and dispatch your 58mm POS billing machine via express courier partners.</li>
+          <li>Send live SMS and WhatsApp shipment tracking and delivery alerts.</li>
+          <li>Provide dedicated 7-day onboarding, menu setup, and technical assistance.</li>
+          <li>Comply with applicable legal, accounting, and taxation requirements in India.</li>
+        </ul>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">3. Data Security</h3>
+        <p>
+          All communications between your browser and our servers are encrypted using 256-bit Secure Sockets Layer (SSL) encryption. Payment processing is handled by Cashfree Payments India Private Limited, a PCI-DSS certified payment gateway.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">4. Contact Us</h3>
+        <p>
+          If you have questions regarding this Privacy Policy, please contact our privacy compliance team:<br>
+          <strong>Email:</strong> support@nextoracreations.co.in<br>
+          <strong>Phone:</strong> +91 76749 81970
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

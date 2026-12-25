@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin-portal/
+Disallow: /django-admin/
+Disallow: /api/
+
+Sitemap: https://nextorapos.in/sitemap.xml

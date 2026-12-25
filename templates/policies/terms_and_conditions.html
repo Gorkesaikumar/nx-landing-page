@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Terms &amp; Conditions — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <div class="nav-brand-text">
+        <div class="nav-brand-title">NEXTORA <span class="nav-brand-badge">POS</span></div>
+        <span class="nav-brand-tagline">Billing | Inventory | Reports</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary">Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 40px;">
+      <h1 style="font-size: 32px; color: var(--color-text-primary); margin-bottom: 8px;">Terms and Conditions</h1>
+      <div style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px;">Effective Date: November 2026</div>
+
+      <div style="line-height: 1.7; font-size: 15px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 20px;">
+        <p>
+          Welcome to <strong>Nextora POS</strong>, a product provided by <strong>Nextora Creations</strong>. By placing an order, accessing, or using our software and billing services, you agree to be bound by these Terms and Conditions.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">1. Commercial License Grant</h3>
+        <p>
+          Upon payment of the annual package fee, Nextora Creations grants you a non-exclusive, non-transferable commercial license to use the Nextora POS software for a period of 365 calendar days from the date of activation.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">2. Hardware Inclusions &amp; Ownership</h3>
+        <p>
+          Under promotional packages where a 58mm thermal billing machine is provided, the physical hardware becomes your permanent property upon delivery. The hardware carries a 1-year manufacturer warranty covering internal mechanical and electronic manufacturing defects under standard operating conditions.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">3. Payment &amp; Authoritative Pricing</h3>
+        <p>
+          All orders must be prepaid through authorized online payment methods provided via our secure Cashfree gateway. Prices published on the website are inclusive of applicable Goods and Services Tax (GST) and doorstep delivery charges unless specified otherwise.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">4. Support &amp; Onboarding</h3>
+        <p>
+          Customers receive dedicated 7-day live setup support via phone, WhatsApp, and remote desktop connection. Support covers software installation, menu and category setup, printer driver integration, and billing staff training.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">5. Limitation of Liability</h3>
+        <p>
+          Nextora Creations shall not be liable for indirect, incidental, or consequential damages resulting from third-party hardware failures, external power surges, or incorrect tax entries entered by the store operator.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">6. Governing Law</h3>
+        <p>
+          These Terms are governed by and construed in accordance with the laws of India. Any disputes arising shall be subject to the exclusive jurisdiction of the competent courts in India.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

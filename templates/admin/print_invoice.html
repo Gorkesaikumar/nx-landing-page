@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice — {{ order.order_id }}</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 30px;
+      color: #17152F;
+      background: #FFF;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #5525C7;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #5525C7;
+    }
+    .invoice-meta {
+      text-align: right;
+    }
+    .meta-box {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      background: #FAF9FF;
+      padding: 16px;
+      border: 1px solid #E5E0F8;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #E5E0F8;
+      text-align: left;
+    }
+    th {
+      background: #F4F0FF;
+      color: #17152F;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .total-row td {
+      border-top: 2px solid #5525C7;
+      font-weight: 800;
+      font-size: 15px;
+      color: #5525C7;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 11px;
+      color: #7A739F;
+      border-top: 1px dashed #E5E0F8;
+      padding-top: 16px;
+    }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print" style="margin-bottom: 20px;">
+    <button onclick="window.print();" style="padding: 10px 20px; background: #5525C7; color: #FFF; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <div class="invoice-header">
+    <div>
+      <div class="brand-title">NEXTORA CREATIONS</div>
+      <div>Nextora POS Division</div>
+      <div>Email: support@nextoracreations.co.in | Phone: +91 76749 81970</div>
+      <div>Tagline: Billing | Inventory | Reports</div>
+    </div>
+    <div class="invoice-meta">
+      <h2 style="margin: 0; color: #5525C7;">COMMERCIAL INVOICE</h2>
+      <div style="font-weight: bold; font-size: 14px; margin-top: 4px;">Invoice #: {{ order.order_id }}</div>
+      <div>Date: {{ order.created_at|date:"d M Y" }}</div>
+      <div>Payment Status: <strong>{{ order.status }}</strong></div>
+    </div>
+  </div>
+
+  <div class="meta-box">
+    <div>
+      <strong style="display: block; margin-bottom: 4px;">Billed &amp; Shipped To:</strong>
+      <div style="font-weight: bold; font-size: 14px;">{{ order.customer.full_name }}</div>
+      <div>{{ order.house_flat_no }}, {{ order.street_area }}</div>
+      <div>{{ order.city }}, {{ order.district }}, {{ order.state }} - {{ order.pincode }}</div>
+      <div>Mobile: +91 {{ order.customer.mobile_number }} | Email: {{ order.customer.email }}</div>
+    </div>
+    <div style="text-align: right;">
+      <strong style="display: block; margin-bottom: 4px;">Dispatch Information:</strong>
+      <div>Courier: {{ order.shipment.courier_company|default:"Delhivery Express" }}</div>
+      <div>AWB / Tracking: <strong>{{ order.shipment.tracking_id|default:"Pre-Dispatch / Tested" }}</strong></div>
+      <div>Delivery: Doorstep Standard Express (Pan-India)</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Item Description</th>
+        <th>HSN / SAC</th>
+        <th style="text-align: center;">Qty</th>
+        <th style="text-align: right;">Unit Rate (₹)</th>
+        <th style="text-align: right;">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>{{ order.package_name }}</strong><br>
+          <small style="color: #666;">1-Year Full Commercial Software License (365 Days Validity)</small>
+        </td>
+        <td>997331</td>
+        <td style="text-align: center;">1</td>
+        <td style="text-align: right;">{{ order.base_amount }}</td>
+        <td style="text-align: right;">{{ order.base_amount }}</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>{{ order.included_machine_title }}</strong><br>
+          <small style="color: #16A34A;">Special Hardware Promotional Inclusions (Worth ₹3,000)</small>
+        </td>
+        <td>844332</td>
+        <td style="text-align: center;">1</td>
+        <td style="text-align: right; color: #16A34A;">0.00</td>
+        <td style="text-align: right; color: #16A34A;">0.00 (FREE)</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Doorstep Courier Delivery Pan-India</strong>
+        </td>
+        <td>996812</td>
+        <td style="text-align: center;">1</td>
+        <td style="text-align: right; color: #16A34A;">0.00</td>
+        <td style="text-align: right; color: #16A34A;">FREE</td>
+      </tr>
+      <tr>
+        <td colspan="4" style="text-align: right; font-weight: bold;">Subtotal (Taxable Value):</td>
+        <td style="text-align: right;">₹{{ order.base_amount }}</td>
+      </tr>
+      <tr>
+        <td colspan="4" style="text-align: right; font-weight: bold;">CGST (9.0%):</td>
+        <td style="text-align: right;">₹{{ order.tax_amount|floatformat:2 }}</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="4" style="text-align: right;">TOTAL PAYABLE / PAID AMOUNT:</td>
+        <td style="text-align: right;">₹{{ order.total_amount }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    This is an authorized computer-generated commercial dispatch invoice &amp; packing slip.<br>
+    Nextora Creations • Support: support@nextoracreations.co.in • Phone: +91 76749 81970
+  </div>
+
+</body>
+</html>

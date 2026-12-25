@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cancellation &amp; Refund Policy — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <div class="nav-brand-text">
+        <div class="nav-brand-title">NEXTORA <span class="nav-brand-badge">POS</span></div>
+        <span class="nav-brand-tagline">Billing | Inventory | Reports</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary">Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="container" style="max-width: 860px;">
+    <div class="card" style="padding: 40px;">
+      <h1 style="font-size: 32px; color: var(--color-text-primary); margin-bottom: 8px;">Cancellation and Refund Policy</h1>
+      <div style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px;">Effective Date: November 2026</div>
+
+      <div style="line-height: 1.7; font-size: 15px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 20px;">
+        <p>
+          At <strong>Nextora Creations</strong>, we strive to ensure 100% merchant satisfaction with our Nextora POS software and hardware equipment. Please review our clear cancellation and refund terms below.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">1. Order Cancellation Before Dispatch</h3>
+        <p>
+          You may cancel your purchase within 6 hours of placing the order, provided the billing machine has not already been picked up by our courier logistics team. To cancel, please message our support desk immediately at <strong>+91 76749 81970</strong> or email <strong>support@nextoracreations.co.in</strong>. A 100% full refund will be processed back to your original payment method.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">2. Hardware Replacement Guarantee (1-Year Warranty)</h3>
+        <p>
+          All included 58mm thermal billing machines carry a comprehensive <strong>1-Year Hardware Warranty</strong>. If the printer demonstrates any functional defect, mechanical malfunction, or failure to communicate with your POS device during normal commercial usage, our technical team will diagnose the unit and arrange a free replacement.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">3. Software License Refund Window</h3>
+        <p>
+          If Nextora POS software cannot be configured for your commercial requirements despite our 7-day assisted onboarding and technical support, you may request a refund evaluation within 7 days of delivery. Refunds are credited back to the original source bank account or UPI handle via Cashfree within 5 to 7 working days.
+        </p>
+
+        <h3 style="font-size: 20px; color: var(--color-text-primary); margin-top: 10px;">4. Support Contact</h3>
+        <p>
+          For any questions regarding cancellations, returns, or warranty replacements:<br>
+          <strong>Customer Support:</strong> +91 76749 81970 (WhatsApp &amp; Voice)<br>
+          <strong>Email:</strong> support@nextoracreations.co.in<br>
+          <strong>Business Hours:</strong> Monday – Saturday, 9:30 AM to 7:00 PM IST
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

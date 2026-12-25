@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Status — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <span class="nav-brand-title">Nextora POS</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary">Back to home</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="min-height: 75vh;">
+  <div class="container" style="max-width: 720px;">
+
+    {% if order %}
+    <div class="card" style="padding: 36px; text-align: center;">
+
+      {% if order.status == 'PAID' or order.status == 'PROCESSING' or order.status == 'PACKED' or order.status == 'SHIPPED' or order.status == 'OUT_FOR_DELIVERY' or order.status == 'DELIVERED' %}
+        <div style="width: 56px; height: 56px; background: var(--color-success-bg); color: var(--color-success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1px solid rgba(22, 101, 52, 0.2);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="badge badge-success" style="margin-bottom: 12px;">Payment confirmed</span>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">Your Nextora POS order is confirmed</h1>
+        <p style="font-size: 15px; color: var(--color-text-secondary); max-width: 540px; margin: 0 auto 28px;">
+          Thank you, {{ order.customer.full_name }}. We have received ₹{{ order.total_amount }}. Your software license key is queued and your 58mm thermal printer will ship via courier.
+        </p>
+      {% elif order.status == 'PENDING_PAYMENT' %}
+        <div style="width: 56px; height: 56px; background: var(--color-warning-bg); color: var(--color-warning); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1px solid rgba(146, 64, 14, 0.2);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <span class="badge" style="background: var(--color-warning-bg); color: var(--color-warning); border-color: rgba(146, 64, 14, 0.2); margin-bottom: 12px;">Payment pending</span>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">Waiting for payment confirmation</h1>
+        <p style="font-size: 15px; color: var(--color-text-secondary); max-width: 540px; margin: 0 auto 28px;">
+          We have not yet received final confirmation for order {{ order.order_id }}. If money was debited, this page will update once Cashfree confirms the payment.
+        </p>
+      {% else %}
+        <span class="badge" style="margin-bottom: 12px;">{{ order.get_status_display }}</span>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">Order {{ order.order_id }}</h1>
+        <p style="font-size: 15px; color: var(--color-text-secondary); max-width: 540px; margin: 0 auto 28px;">
+          Current status: {{ order.get_status_display }}. Contact support on WhatsApp if you need help with this order.
+        </p>
+      {% endif %}
+
+      <div style="background: var(--color-bg-page); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 24px; text-align: left; margin-bottom: 28px;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--color-border-dashed); padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--color-text-muted);">Order reference</div>
+            <div class="mono" style="font-size: 16px; font-weight: 500; color: var(--color-primary);">{{ order.order_id }}</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--color-text-muted);">Status</div>
+            <div class="mono" style="font-size: 13px; color: var(--color-text-primary);">{{ order.status }}</div>
+          </div>
+          <div>
+            <div style="font-size: 12px; color: var(--color-text-muted);">Date</div>
+            <div style="font-size: 13px; color: var(--color-text-primary);">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>{{ order.package_name }}</span>
+            <span class="mono">₹{{ order.base_amount }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; color: var(--color-success);">
+            <span>{{ order.included_machine_title }}</span>
+            <span class="mono">Included</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>GST (18%)</span>
+            <span class="mono">₹{{ order.tax_amount }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>Courier shipping</span>
+            <span class="mono" style="color: var(--color-success);">Included</span>
+          </div>
+          <div style="border-top: 1px dashed var(--color-border-dashed); padding-top: 10px; margin-top: 4px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 500; color: var(--color-primary);">
+            <span>Total amount</span>
+            <span class="mono">₹{{ order.total_amount }}</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--color-border); padding-top: 12px; font-size: 13px; color: var(--color-text-secondary);">
+          <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">Delivery destination</div>
+          <div>{{ order.formatted_address }}</div>
+          <div>+91 {{ order.customer.mobile_number }} · {{ order.customer.email }}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        {% if order.status == 'PENDING_PAYMENT' %}
+        <button type="button" class="btn btn-primary" id="btn-recheck-payment">Check payment status</button>
+        {% endif %}
+        <a href="/track-order/?order_id={{ order.order_id }}&mobile={{ order.customer.mobile_number }}" class="btn btn-secondary">
+          Track order
+        </a>
+        <a href="https://wa.me/{{ brand.WHATSAPP_NUMBER }}?text=Hi%20Nextora%20Team%2C%20I%20need%20help%20with%20order%20{{ order.order_id }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          WhatsApp support
+        </a>
+        <button type="button" class="btn btn-secondary" onclick="window.print();">Print receipt</button>
+      </div>
+    </div>
+
+    {% if order.status == 'PENDING_PAYMENT' %}
+    <script>
+      async function verifyOrderNow() {
+        try {
+          const resp = await fetch('/api/v1/orders/{{ order.order_id }}/verify/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const res = await resp.json();
+          if (res.success && res.status === 'PAID') {
+            window.location.reload();
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('btn-recheck-payment');
+        if (btn) btn.addEventListener('click', verifyOrderNow);
+        verifyOrderNow();
+      });
+    </script>
+    {% endif %}
+
+    {% else %}
+    <div class="card" style="padding: 36px; text-align: center;">
+      <h2 style="font-size: 24px; margin-bottom: 8px;">Find order status</h2>
+      <p style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 20px;">
+        Enter your Order ID to view your payment status and receipt.
+      </p>
+      <form action="/order-confirmation/" method="GET" style="max-width: 420px; margin: 0 auto; display: flex; gap: 10px;">
+        <input type="text" name="order_id" class="form-input" placeholder="e.g. NX-20261225-XXXXXX" required>
+        <button type="submit" class="btn btn-primary">Find order</button>
+      </form>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

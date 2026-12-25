@@ -1,0 +1,47 @@
+from django.contrib import admin
+from django.urls import path
+from django.views.generic import TemplateView
+
+from apps.orders.views import (
+    LandingPageView,
+    OrderConfirmationPageView,
+    OrderTrackingPageView,
+    OrderCreateAPIView,
+    OrderVerifyPaymentAPIView,
+    OrderTrackAPIView,
+)
+from apps.orders.admin_views import AdminOrderDashboardView, AdminPrintInvoiceView
+from apps.products.views import PricingAPIView
+from apps.payments.views import CashfreeWebhookAPIView, SimulatePaymentAPIView
+from django.views.generic.base import RedirectView
+
+urlpatterns = [
+    # SEO & Search Engine Crawlers
+    path('robots.txt', RedirectView.as_view(url='/static/robots.txt', permanent=True)),
+    path('sitemap.xml', RedirectView.as_view(url='/static/sitemap.xml', permanent=True)),
+
+    # Core Landing & Customer Pages
+    path('', LandingPageView.as_view(), name='landing_page'),
+    path('order-confirmation/<str:order_id>/', OrderConfirmationPageView.as_view(), name='order_confirmation'),
+    path('order-confirmation/', OrderConfirmationPageView.as_view(), name='order_confirmation_query'),
+    path('track-order/', OrderTrackingPageView.as_view(), name='order_tracking'),
+
+    # Admin Management Portal
+    path('admin-portal/', AdminOrderDashboardView.as_view(), name='admin_dashboard'),
+    path('admin-portal/invoice/<str:order_id>/', AdminPrintInvoiceView.as_view(), name='admin_print_invoice'),
+    path('django-admin/', admin.site.urls),
+
+    # Legal & Compliance Policies
+    path('privacy-policy/', TemplateView.as_view(template_name='policies/privacy_policy.html'), name='privacy_policy'),
+    path('terms-and-conditions/', TemplateView.as_view(template_name='policies/terms_and_conditions.html'), name='terms_and_conditions'),
+    path('shipping-policy/', TemplateView.as_view(template_name='policies/shipping_policy.html'), name='shipping_policy'),
+    path('refund-policy/', TemplateView.as_view(template_name='policies/refund_policy.html'), name='refund_policy'),
+
+    # REST API Endpoints
+    path('api/v1/pricing/', PricingAPIView.as_view(), name='api_pricing'),
+    path('api/v1/orders/create/', OrderCreateAPIView.as_view(), name='api_order_create'),
+    path('api/v1/orders/<str:order_id>/verify/', OrderVerifyPaymentAPIView.as_view(), name='api_order_verify'),
+    path('api/v1/orders/track/', OrderTrackAPIView.as_view(), name='api_order_track'),
+    path('api/v1/payments/webhook/', CashfreeWebhookAPIView.as_view(), name='api_cashfree_webhook'),
+    path('api/v1/payments/simulate/', SimulatePaymentAPIView.as_view(), name='api_simulate_payment'),
+]

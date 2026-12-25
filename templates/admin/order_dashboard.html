@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Order Management Portal — Nextora POS{% endblock %}
+
+{% block content %}
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="/admin-portal/" class="nav-brand">
+      <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+      <div class="nav-brand-text">
+        <div class="nav-brand-title">NEXTORA <span class="nav-brand-badge">ADMIN</span></div>
+        <span class="nav-brand-tagline">Order &amp; Courier Fulfillment Portal</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-sm btn-secondary" target="_blank">View Live Store</a>
+      <a href="/django-admin/" class="btn btn-sm btn-secondary">Django Admin</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" style="padding-top: 36px;">
+  <div class="container">
+    
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div style="margin-bottom: 24px;">
+      {% for msg in messages %}
+      <div style="padding: 12px 18px; border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 14px; {% if msg.tags == 'success' %}background: #F0FDF4; color: #16A34A; border: 1px solid #BBF7D0;{% else %}background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA;{% endif %}">
+        {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Metrics Overview Grid -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;">
+      <div class="card" style="padding: 20px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Total Orders</div>
+        <div style="font-size: 28px; font-weight: 800; color: var(--color-text-primary); margin-top: 4px;">{{ total_orders }}</div>
+        <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">Paid: {{ paid_orders }} orders</div>
+      </div>
+
+      <div class="card" style="padding: 20px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Total Revenue</div>
+        <div style="font-size: 28px; font-weight: 800; color: var(--color-primary); font-family: var(--font-mono); margin-top: 4px;">₹{{ total_revenue }}</div>
+        <div style="font-size: 12px; color: var(--color-success); margin-top: 4px;">Verified Payments</div>
+      </div>
+
+      <div class="card" style="padding: 20px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Pending Dispatch</div>
+        <div style="font-size: 28px; font-weight: 800; color: #D97706; margin-top: 4px;">{{ pending_shipments }}</div>
+        <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">Awaiting courier assignment</div>
+      </div>
+
+      <div class="card" style="padding: 20px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase;">Shipped / In Transit</div>
+        <div style="font-size: 28px; font-weight: 800; color: var(--color-success); margin-top: 4px;">{{ shipped_orders }}</div>
+        <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">With active tracking AWB</div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="card" style="padding: 18px 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      
+      <!-- Status Tabs -->
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="?status=ALL{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm {% if current_status == 'ALL' %}btn-primary{% else %}btn-secondary{% endif %}">All Orders</a>
+        <a href="?status=PAID{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm {% if current_status == 'PAID' %}btn-primary{% else %}btn-secondary{% endif %}">Paid</a>
+        <a href="?status=PROCESSING{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm {% if current_status == 'PROCESSING' %}btn-primary{% else %}btn-secondary{% endif %}">Processing</a>
+        <a href="?status=SHIPPED{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm {% if current_status == 'SHIPPED' %}btn-primary{% else %}btn-secondary{% endif %}">Shipped</a>
+        <a href="?status=DELIVERED{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-sm {% if current_status == 'DELIVERED' %}btn-primary{% else %}btn-secondary{% endif %}">Delivered</a>
+      </div>
+
+      <!-- Search Box -->
+      <form method="GET" style="display: flex; gap: 8px;">
+        <input type="hidden" name="status" value="{{ current_status }}">
+        <input type="text" name="q" value="{{ search_query }}" class="form-input" placeholder="Search Order ID, Name, Phone..." style="width: 260px; padding: 8px 12px; font-size: 13px;">
+        <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+      </form>
+
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card" style="padding: 0; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+        <thead style="background: var(--color-surface-tint); border-bottom: 1.5px solid var(--color-border); font-size: 12px; text-transform: uppercase; color: var(--color-text-muted);">
+          <tr>
+            <th style="padding: 14px 18px;">Order ID &amp; Date</th>
+            <th style="padding: 14px 18px;">Customer &amp; Contact</th>
+            <th style="padding: 14px 18px;">Delivery Location</th>
+            <th style="padding: 14px 18px;">Amount</th>
+            <th style="padding: 14px 18px;">Status</th>
+            <th style="padding: 14px 18px;">Courier Shipment</th>
+            <th style="padding: 14px 18px; text-align: right;">Fulfillment Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr style="border-bottom: 1px solid var(--color-border);">
+            
+            <!-- Order ID -->
+            <td style="padding: 14px 18px;">
+              <strong style="color: var(--color-primary); font-family: var(--font-mono); font-size: 14px;">{{ order.order_id }}</strong>
+              <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 2px;">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+            </td>
+
+            <!-- Customer -->
+            <td style="padding: 14px 18px;">
+              <strong style="color: var(--color-text-primary);">{{ order.customer.full_name }}</strong>
+              <div style="font-size: 12px; color: var(--color-text-secondary);">+91 {{ order.customer.mobile_number }}</div>
+              <div style="font-size: 11px; color: var(--color-text-muted);">{{ order.customer.email }}</div>
+            </td>
+
+            <!-- Location -->
+            <td style="padding: 14px 18px;">
+              <div>{{ order.city }}, {{ order.district }}</div>
+              <div style="font-size: 11px; color: var(--color-text-muted);">{{ order.state }} - {{ order.pincode }}</div>
+            </td>
+
+            <!-- Amount -->
+            <td style="padding: 14px 18px;">
+              <strong style="font-family: var(--font-mono); font-size: 14px; color: var(--color-text-primary);">₹{{ order.total_amount }}</strong>
+              <div style="font-size: 11px; color: var(--color-success);">GST Paid</div>
+            </td>
+
+            <!-- Status Badge -->
+            <td style="padding: 14px 18px;">
+              {% if order.status == 'PAID' %}
+              <span class="badge badge-success">PAID</span>
+              {% elif order.status == 'SHIPPED' %}
+              <span class="badge" style="background: #E0E7FF; color: #4338CA;">SHIPPED</span>
+              {% elif order.status == 'DELIVERED' %}
+              <span class="badge badge-success">DELIVERED</span>
+              {% elif order.status == 'PENDING_PAYMENT' %}
+              <span class="badge" style="background: #FEF3C7; color: #D97706;">PENDING</span>
+              {% else %}
+              <span class="badge">{{ order.status }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Courier Details -->
+            <td style="padding: 14px 18px;">
+              {% if order.shipment and order.shipment.tracking_id %}
+              <div><strong>{{ order.shipment.courier_company }}</strong></div>
+              <div style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-secondary);">
+                AWB: {{ order.shipment.tracking_id }}
+              </div>
+              {% if order.shipment.tracking_url %}
+              <a href="{{ order.shipment.tracking_url }}" target="_blank" style="font-size: 11px; color: var(--color-primary); text-decoration: underline;">Track Courier</a>
+              {% endif %}
+              {% else %}
+              <span style="font-size: 12px; color: var(--color-text-muted);">Not Dispatched</span>
+              {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td style="padding: 14px 18px; text-align: right;">
+              <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                <!-- Update Courier Modal Trigger -->
+                <button type="button" class="btn btn-sm btn-secondary" onclick="openShipmentModal('{{ order.order_id }}', '{{ order.customer.full_name|escapejs }}', '{{ order.shipment.courier_company|default:'Delhivery' }}', '{{ order.shipment.tracking_id|default:'' }}')">
+                  Shipment
+                </button>
+
+                <!-- Update Status Trigger -->
+                <button type="button" class="btn btn-sm btn-secondary" onclick="openStatusModal('{{ order.order_id }}', '{{ order.status }}')">
+                  Status
+                </button>
+
+                <!-- Print Invoice -->
+                <a href="/admin-portal/invoice/{{ order.order_id }}/" target="_blank" class="btn btn-sm btn-secondary" title="Print Invoice & Packing Slip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </a>
+              </div>
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="padding: 48px; text-align: center; color: var(--color-text-muted);">
+              No orders found matching the filter criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<!-- Courier Shipment Update Modal -->
+<div id="admin-shipment-modal" class="checkout-modal-overlay">
+  <div class="checkout-modal-box" style="max-width: 500px;">
+    <div class="modal-header-bar">
+      <h3 style="margin: 0; font-size: 18px;">Update Courier &amp; Tracking ID</h3>
+      <button type="button" class="modal-close-btn" onclick="closeAdminModals()">&times;</button>
+    </div>
+    <form method="POST" style="padding: 24px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_shipment">
+      <input type="hidden" name="order_id" id="modal-shipment-order-id">
+      <input type="hidden" name="current_status" value="{{ current_status }}">
+
+      <div class="form-group">
+        <label class="form-label">Order Reference</label>
+        <div id="modal-shipment-order-label" style="font-weight: 700; color: var(--color-primary); font-family: var(--font-mono);"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ship_courier">Courier Partner *</label>
+        <select name="courier_company" id="ship_courier" class="form-select" required>
+          <option value="Delhivery">Delhivery Express</option>
+          <option value="BlueDart">Blue Dart Express</option>
+          <option value="DTDC">DTDC Courier</option>
+          <option value="IndiaPost">India Post Speed Post</option>
+          <option value="Shadowfax">Shadowfax</option>
+          <option value="Other">Other Courier</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ship_tracking">AWB / Courier Tracking ID *</label>
+        <input type="text" name="tracking_id" id="ship_tracking" class="form-input" placeholder="e.g. 14285910284" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ship_notes">Dispatch Notes (Internal)</label>
+        <input type="text" name="notes" id="ship_notes" class="form-input" placeholder="e.g. Machine serial #NXT-9912 inspected & packed">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeAdminModals()" style="flex: 1;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="flex: 2;">Save &amp; Mark Shipped</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Order Status Update Modal -->
+<div id="admin-status-modal" class="checkout-modal-overlay">
+  <div class="checkout-modal-box" style="max-width: 480px;">
+    <div class="modal-header-bar">
+      <h3 style="margin: 0; font-size: 18px;">Update Order Status</h3>
+      <button type="button" class="modal-close-btn" onclick="closeAdminModals()">&times;</button>
+    </div>
+    <form method="POST" style="padding: 24px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_status">
+      <input type="hidden" name="order_id" id="modal-status-order-id">
+      <input type="hidden" name="current_status" value="{{ current_status }}">
+
+      <div class="form-group">
+        <label class="form-label">Order Reference</label>
+        <div id="modal-status-order-label" style="font-weight: 700; color: var(--color-primary); font-family: var(--font-mono);"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sel_order_status">Select New Status *</label>
+        <select name="new_status" id="sel_order_status" class="form-select" required>
+          {% for val, label in status_choices %}
+          <option value="{{ val }}">{{ label }} ({{ val }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="status_notes">Reason / Audit Note</label>
+        <input type="text" name="notes" id="status_notes" class="form-input" placeholder="e.g. Delivered confirmed by customer">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeAdminModals()" style="flex: 1;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="flex: 2;">Update Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openShipmentModal(orderId, customerName, courier, trackingId) {
+  document.getElementById('modal-shipment-order-id').value = orderId;
+  document.getElementById('modal-shipment-order-label').textContent = `${orderId} — ${customerName}`;
+  document.getElementById('ship_courier').value = courier || 'Delhivery';
+  document.getElementById('ship_tracking').value = trackingId || '';
+  document.getElementById('admin-shipment-modal').classList.add('active');
+}
+
+function openStatusModal(orderId, currentStatus) {
+  document.getElementById('modal-status-order-id').value = orderId;
+  document.getElementById('modal-status-order-label').textContent = orderId;
+  document.getElementById('sel_order_status').value = currentStatus;
+  document.getElementById('admin-status-modal').classList.add('active');
+}
+
+function closeAdminModals() {
+  document.getElementById('admin-shipment-modal').classList.remove('active');
+  document.getElementById('admin-status-modal').classList.remove('active');
+}
+</script>
+{% endblock %}

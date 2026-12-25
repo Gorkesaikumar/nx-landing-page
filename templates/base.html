@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Nextora POS — Restaurant billing, kitchen orders and thermal printer{% endblock %}</title>
+
+  <meta name="description" content="{% block meta_description %}Android billing, kitchen order tickets, inventory tracking, and daily profit reports for restaurants and cafes. Complete package at ₹5,499 with a 58mm thermal printer and two paper rolls included.{% endblock %}">
+  <meta name="keywords" content="Nextora POS, POS billing machine, restaurant billing software, retail POS, KOT management, thermal receipt printer, inventory management">
+  <meta name="author" content="Nextora Creations">
+  <meta name="theme-color" content="#123B2A">
+
+  <!-- OpenGraph & Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nextora POS — Restaurant billing with included 58mm thermal printer">
+  <meta property="og:description" content="Get 1 year of Nextora POS software, a 58mm thermal printer, two paper rolls, and full support for ₹5,499 with doorstep courier delivery across India.">
+  <meta property="og:image" content="{% static 'images/logo-original.jpg' %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nextora POS — Restaurant billing and management">
+  <meta name="twitter:description" content="Billing, KOT, inventory, and profit reports for restaurants and cafes with an included 58mm thermal printer.">
+  <meta name="twitter:image" content="{% static 'images/logo-original.jpg' %}">
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  <!-- Favicon (real forest-green brand mark) -->
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Design System CSS -->
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+
+  <!-- Cashfree Web SDK v3 -->
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+  <!-- Meta Pixel Code -->
+  {% if META_PIXEL_ID %}
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '{{ META_PIXEL_ID }}');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+         src="https://www.facebook.com/tr?id={{ META_PIXEL_ID }}&ev=PageView&noscript=1"/>
+  </noscript>
+  {% else %}
+  <script>
+    window.fbq = window.fbq || function() {
+      console.log('[Meta Pixel Event (Dev Mode)]:', arguments);
+    };
+  </script>
+  {% endif %}
+
+  <!-- JSON-LD Structured Data for Product -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": "Complete Nextora POS Package",
+    "image": "{% static 'images/logo-original.jpg' %}",
+    "description": "1-year Nextora POS software license with an included 58mm thermal billing printer, two paper rolls, and 1 year of product support.",
+    "brand": {
+      "@type": "Brand",
+      "name": "Nextora POS"
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": "{{ request.build_absolute_uri }}",
+      "priceCurrency": "INR",
+      "price": "5499.00",
+      "priceValidUntil": "2027-12-31",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availability": "https://schema.org/InStock",
+      "seller": {
+        "@type": "Organization",
+        "name": "Nextora Creations"
+      }
+    }
+  }
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Main Content -->
+  {% block content %}{% endblock %}
+
+  <!-- Global Checkout Modal Include -->
+  {% include "checkout_modal.html" %}
+
+  <!-- GSAP Core & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+
+  <!-- Core Scripts -->
+  <script src="{% static 'js/checkout.js' %}"></script>
+  <script src="{% static 'js/showcase-data.js' %}" defer></script>
+  <script src="{% static 'js/showcase.js' %}" defer></script>
+  <script src="{% static 'js/billing-workflow.js' %}" defer></script>
+  <script src="{% static 'js/animations.js' %}" defer></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Mobile navigation toggle
+      const toggleBtn = document.getElementById('btn-mobile-nav-toggle');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      if (toggleBtn && mobileDrawer) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = mobileDrawer.classList.toggle('active');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        mobileDrawer.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => {
+            mobileDrawer.classList.remove('active');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // FAQ accordion logic
+      document.querySelectorAll('.faq-question-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const wasActive = item.classList.contains('active');
+          document.querySelectorAll('.faq-item').forEach(i => {
+            i.classList.remove('active');
+            const q = i.querySelector('.faq-question-btn');
+            if (q) q.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasActive) {
+            item.classList.add('active');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Specifications Tab Switching (preserved for any pages using these IDs)
+      const btnHwTab = document.getElementById('tab-btn-hw');
+      const btnSwTab = document.getElementById('tab-btn-sw');
+      const paneHw = document.getElementById('specs-pane-hardware');
+      const paneSw = document.getElementById('specs-pane-software');
+
+      if (btnHwTab && btnSwTab && paneHw && paneSw) {
+        btnHwTab.addEventListener('click', () => {
+          btnHwTab.classList.add('active');
+          btnSwTab.classList.remove('active');
+          paneHw.style.display = 'block';
+          paneSw.style.display = 'none';
+        });
+        btnSwTab.addEventListener('click', () => {
+          btnSwTab.classList.add('active');
+          btnHwTab.classList.remove('active');
+          paneSw.style.display = 'block';
+          paneHw.style.display = 'none';
+        });
+      }
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,192 @@
+{% load static %}
+<!-- ==========================================================================
+     INTERACTIVE PRODUCT SHOWCASE
+     ========================================================================== -->
+<section class="section showcase-section" id="showcase">
+  <div class="container">
+
+    <div class="section-header">
+      <span class="subtitle">Inside the app</span>
+      <h2>Explore every screen in Nextora POS</h2>
+      <p>Walk through the real Android application — from daily sales and billing to profit tracking, sales reports, and kitchen order tickets.</p>
+    </div>
+
+    <!-- Module Navigation Tabs -->
+    <div class="showcase-tabs-scroll">
+      <div class="showcase-tabs" role="tablist" aria-label="Nextora POS product modules">
+        <button type="button" class="showcase-tab-btn active" id="showcase-tab-dashboard" data-showcase="dashboard" role="tab" aria-selected="true" aria-controls="showcase-stage-panel" tabindex="0">Mobile dashboard</button>
+        <button type="button" class="showcase-tab-btn" id="showcase-tab-billing" data-showcase="billing" role="tab" aria-selected="false" aria-controls="showcase-stage-panel" tabindex="-1">Billing interface</button>
+        <button type="button" class="showcase-tab-btn" id="showcase-tab-inventory" data-showcase="inventory" role="tab" aria-selected="false" aria-controls="showcase-stage-panel" tabindex="-1">Inventory</button>
+        <button type="button" class="showcase-tab-btn" id="showcase-tab-profit" data-showcase="profit" role="tab" aria-selected="false" aria-controls="showcase-stage-panel" tabindex="-1">Expense &amp; profit</button>
+        <button type="button" class="showcase-tab-btn" id="showcase-tab-reports" data-showcase="reports" role="tab" aria-selected="false" aria-controls="showcase-stage-panel" tabindex="-1">Sales reports</button>
+        <button type="button" class="showcase-tab-btn" id="showcase-tab-kitchen" data-showcase="kitchen" role="tab" aria-selected="false" aria-controls="showcase-stage-panel" tabindex="-1">Kitchen orders</button>
+      </div>
+    </div>
+
+    <!-- Product Showcase Panel -->
+    <div class="showcase-stage-card" id="showcase-stage-panel" role="tabpanel" aria-labelledby="showcase-tab-dashboard">
+      <div class="showcase-layout-grid">
+
+        <!-- Left Column: Module Details -->
+        <div class="showcase-info-col">
+          <div class="showcase-meta-row">
+            <span class="showcase-module-badge" id="sc-badge">Business overview</span>
+            <span class="sc-playback-pill" id="sc-playback-pill" aria-live="polite">
+              <span class="sc-playback-dot" id="sc-playback-dot" aria-hidden="true"></span>
+              <span id="sc-playback-label">Playing</span>
+            </span>
+          </div>
+
+          <h3 class="showcase-module-heading" id="sc-heading">Your daily counter at a glance</h3>
+
+          <p class="showcase-module-desc" id="sc-desc">
+            Monitor daily sales, completed orders, payment splits, and quick counter actions from one calm Android dashboard.
+          </p>
+
+          <ul class="showcase-feature-list" id="sc-features">
+            <li class="showcase-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Daily sales overview</span>
+            </li>
+            <li class="showcase-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Order tracking</span>
+            </li>
+            <li class="showcase-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Payment breakdown</span>
+            </li>
+            <li class="showcase-feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Quick business actions</span>
+            </li>
+          </ul>
+
+          <div class="showcase-cta-row">
+            <button type="button" class="btn btn-primary btn-buy-now">
+              <span>Get Nextora POS</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <a href="#pricing" class="showcase-secondary-link">View package price</a>
+          </div>
+        </div>
+
+        <!-- Right Column: Clean 9:20 Smartphone Frame with Real Screenshots -->
+        <div class="showcase-visual-col">
+          <div class="sc-phone-frame sc-phone-frame--9-20">
+            <div class="sc-phone-screen sc-phone-screen--9-20">
+
+              <div class="sc-media-layer active" data-sc-media="dashboard">
+                <img src="{% static 'images/showcase/mobile-dashboard.jpg' %}"
+                     alt="Nextora POS mobile dashboard showing daily sales, orders, average order value, payment breakdown, and quick actions"
+                     class="sc-app-screenshot"
+                     decoding="async">
+              </div>
+
+              <div class="sc-media-layer" data-sc-media="billing">
+                <img src="{% static 'images/showcase/billing-interface.jpg' %}"
+                     alt="Nextora POS billing interface with dine-in and takeaway switch, table selection, menu search, and dish cards"
+                     class="sc-app-screenshot"
+                     decoding="async">
+              </div>
+
+              <div class="sc-media-layer" data-sc-media="inventory">
+                <div class="sc-illustrative-app" aria-label="Illustrative Nextora POS inventory screen">
+                  <div class="sc-ill-header">
+                    <div>
+                      <div class="sc-ill-title">Inventory &amp; stock</div>
+                      <div class="sc-ill-sub">Illustrative sample data</div>
+                    </div>
+                    <span class="sc-ill-badge">Sample</span>
+                  </div>
+
+                  <div class="sc-ill-search">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Search items</span>
+                  </div>
+
+                  <div class="sc-ill-pills">
+                    <span class="sc-ill-pill active">All items</span>
+                    <span class="sc-ill-pill">Low stock</span>
+                  </div>
+
+                  <div class="sc-ill-list">
+                    <div class="sc-ill-row">
+                      <div>
+                        <div class="sc-ill-item-name">Basmati rice</div>
+                        <div class="sc-ill-item-cat">Dry store</div>
+                      </div>
+                      <div class="sc-ill-right">
+                        <div class="sc-ill-qty">24.0 kg</div>
+                        <span class="sc-ill-status ok">In stock</span>
+                      </div>
+                    </div>
+
+                    <div class="sc-ill-row">
+                      <div>
+                        <div class="sc-ill-item-name">Cooking oil</div>
+                        <div class="sc-ill-item-cat">Kitchen essentials</div>
+                      </div>
+                      <div class="sc-ill-right">
+                        <div class="sc-ill-qty">3.5 L</div>
+                        <span class="sc-ill-status low">Low stock</span>
+                      </div>
+                    </div>
+
+                    <div class="sc-ill-row">
+                      <div>
+                        <div class="sc-ill-item-name">Fresh chicken</div>
+                        <div class="sc-ill-item-cat">Cold storage</div>
+                      </div>
+                      <div class="sc-ill-right">
+                        <div class="sc-ill-qty">14.2 kg</div>
+                        <span class="sc-ill-status ok">In stock</span>
+                      </div>
+                    </div>
+
+                    <div class="sc-ill-row">
+                      <div>
+                        <div class="sc-ill-item-name">Vegetable mix</div>
+                        <div class="sc-ill-item-cat">Daily produce</div>
+                      </div>
+                      <div class="sc-ill-right">
+                        <div class="sc-ill-qty">2.0 kg</div>
+                        <span class="sc-ill-status low">Low stock</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sc-ill-note">Illustrative preview only</div>
+                </div>
+              </div>
+
+              <div class="sc-media-layer" data-sc-media="profit">
+                <img src="{% static 'images/showcase/expense-profit.jpg' %}"
+                     alt="Nextora POS expense and profit calculator showing estimated net profit, material cost, operating expenses, gross profit, and PDF report export"
+                     class="sc-app-screenshot"
+                     decoding="async">
+              </div>
+
+              <div class="sc-media-layer" data-sc-media="reports">
+                <img src="{% static 'images/showcase/sales-reports.jpg' %}"
+                     alt="Nextora POS sales reports screen showing total revenue, gross sales, average bill, cancelled orders, and profit summary"
+                     class="sc-app-screenshot"
+                     decoding="async">
+              </div>
+
+              <div class="sc-media-layer" data-sc-media="kitchen">
+                <img src="{% static 'images/showcase/kot-orders.jpg' %}"
+                     alt="Nextora POS kitchen order tickets screen showing active orders, preparation tabs, and KOT reprint actions"
+                     class="sc-app-screenshot"
+                     decoding="async">
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
