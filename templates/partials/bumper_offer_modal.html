@@ -1,6 +1,6 @@
 {% load static %}
 <!-- ==========================================================================
-     BUMPER OFFER PROMOTIONAL MODAL (Component B)
+     BUMPER & LAST CHANCE OFFER RECOVERY MODAL
      ========================================================================== -->
 <div class="offer-modal-overlay" id="bumper-offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title" aria-hidden="true">
   <div class="offer-modal-card" role="document">
@@ -18,40 +18,39 @@
           <span>Nextora POS</span>
         </div>
 
-        <span class="offer-modal-badge">Exclusive bumper offer</span>
+        <span class="offer-modal-badge" data-offer-badge>Bumper offer</span>
 
-        <h2 class="offer-modal-title" id="offer-modal-title">Your restaurant deserves smarter billing</h2>
-        <p class="offer-modal-sub">
-          Get everything you need to manage billing, kitchen orders, inventory, and daily profit in one Android POS package.
+        <h2 class="offer-modal-title" id="offer-modal-title" data-offer-title>Your restaurant deserves smarter billing</h2>
+        <p class="offer-modal-sub" data-offer-sub>
+          Run billing, kitchen orders, inventory, and profit reports in one Android POS package.
+        </p>
+        <p class="offer-modal-desc" data-offer-desc>
+          Shipped with a 58mm thermal printer, two paper rolls, and one year of software and support.
         </p>
 
         <ul class="offer-modal-features">
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Complete restaurant billing software</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Nextora POS billing &amp; KOT software</span>
           </li>
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Kitchen order tickets (KOT)</span>
-          </li>
-          <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
             <span>Inventory and stock tracking</span>
           </li>
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Expense and profit reports</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Expense and daily profit reports</span>
           </li>
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
             <span>58mm thermal printer included</span>
           </li>
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
             <span>2 thermal paper rolls</span>
           </li>
           <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
             <span>1-year software and support</span>
           </li>
         </ul>
@@ -83,22 +82,27 @@
             <div class="offer-countdown-value mono" data-offer-timer>10 : 00</div>
           </div>
           <div class="offer-countdown-expired" data-offer-expired-msg hidden>
-            This offer window has expired
+            Your final offer window has ended
           </div>
         </div>
 
         <button type="button" class="btn btn-primary btn-lg btn-block" data-claim-offer-cta>
           <span>Claim your ₹5,499 offer</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-lg btn-block" data-reclaim-offer-cta hidden>
+          <span>Reclaim my offer</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
 
         <div class="offer-modal-dismiss-row">
-          <button type="button" class="offer-secondary-link" data-close-offer-modal>Explore the product first</button>
-          <button type="button" class="offer-quiet-dismiss" data-close-offer-modal>No thanks, close</button>
+          <button type="button" class="offer-secondary-link" data-close-offer-modal data-offer-secondary-link>Explore the product first</button>
+          <button type="button" class="offer-quiet-dismiss" data-close-offer-modal>Close</button>
         </div>
 
         <div class="offer-modal-footnote">
-          Visitor-specific 10-minute reservation window. Price validated on checkout.
+          Visitor-specific reservation window. Final extension available once. Price validated on checkout.
         </div>
       </div>
 

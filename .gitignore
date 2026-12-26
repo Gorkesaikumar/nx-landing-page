@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+production-env-section.txt
 
 # Cashfree local skills cache
 .agent/skills/cashfree-skills/

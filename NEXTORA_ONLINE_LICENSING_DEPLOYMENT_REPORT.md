@@ -1,7 +1,7 @@
 # Nextora POS — Online Central Licensing Deployment Report
 
 > **Date:** 2026-12-25  
-> **Target domain:** `https://pos.nextoracreations.co.in`  
+> **Target domain:** `https://products.nextoracreations.co.in`  
 > **Honest deployment status:** **Ready for Hostinger VPS deployment — NOT yet deployed to the live server** (no Hostinger SSH credentials or VPS access exist in this workspace).
 
 ---
@@ -28,10 +28,10 @@
   - Mandatory Device Installation ID issuance, **Download `.lic`**, **Reissue** (bumps revision, revokes prior cert row), **Detach device**, **+1 yr**, **Revoke**, **Recent recovery history**, and **Recent licence activity**
 - **Production Hardening & Hostinger Deployment Kit:**
   - [settings.py](file:///d:/nx-landing-page/nextora_pos/settings.py): strict `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` (open only when `DEBUG=True`), `SECURE_PROXY_SSL_HEADER`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_HSTS_SECONDS`, `X_FRAME_OPTIONS='DENY'`, Postgres `DATABASE_URL` support
-  - [requirements.txt](file:///d:/nx-landing-page/requirements.txt), [Dockerfile](file:///d:/nx-landing-page/Dockerfile), [docker-compose.prod.yml](file:///d:/nx-landing-page/docker-compose.prod.yml), [deploy/entrypoint.sh](file:///d:/nx-landing-page/deploy/entrypoint.sh), [deploy/nginx/pos.nextoracreations.co.in.conf](file:///d:/nx-landing-page/deploy/nginx/pos.nextoracreations.co.in.conf), [.env.example](file:///d:/nx-landing-page/.env.example)
+  - [requirements.txt](file:///d:/nx-landing-page/requirements.txt), [Dockerfile](file:///d:/nx-landing-page/Dockerfile), [docker-compose.prod.yml](file:///d:/nx-landing-page/docker-compose.prod.yml), [deploy/entrypoint.sh](file:///d:/nx-landing-page/deploy/entrypoint.sh), [deploy/nginx/products.nextoracreations.co.in.conf](file:///d:/nx-landing-page/deploy/nginx/products.nextoracreations.co.in.conf), [.env.example](file:///d:/nx-landing-page/.env.example)
 
 ### Mobile POS (`D:\nextora_mobile\NextoraMiniPOS`)
-- Updated `DEFAULT_LICENSE_API_BASE` in [license.sync.service.ts](file:///d:/nextora_mobile/NextoraMiniPOS/src/services/licensing/license.sync.service.ts) to **`https://pos.nextoracreations.co.in/api/v1`**
+- Updated `DEFAULT_LICENSE_API_BASE` in [license.sync.service.ts](file:///d:/nextora_mobile/NextoraMiniPOS/src/services/licensing/license.sync.service.ts) to **`https://products.nextoracreations.co.in/api/v1`**
 - Preserved CSPRNG Installation ID, closed wildcard `*` bypass, `keyId` verification, 8-state `<LicenceGuard>`, and OTP `<RestoreLicenceCard />`
 
 ### Legacy Desktop Manager (`D:\NEXTORA-POS-MANAGER`)
@@ -54,8 +54,8 @@
 ## 3. Remaining Live Actions (Require Your Hostinger VPS / Credentials)
 
 1. Upload/pull `D:\nx-landing-page` onto your Hostinger VPS (`/opt/nextora-pos`), create `.env` from `.env.example`, and start Docker Compose (`docker compose -f docker-compose.prod.yml up -d --build`).
-2. Back up `/etc/nginx`, install `deploy/nginx/pos.nextoracreations.co.in.conf`, issue Let's Encrypt TLS certificate for `pos.nextoracreations.co.in`, validate `sudo nginx -t`, and reload Nginx.
+2. Back up `/etc/nginx`, install `deploy/nginx/products.nextoracreations.co.in.conf`, issue Let's Encrypt TLS certificate for `products.nextoracreations.co.in`, validate `sudo nginx -t`, and reload Nginx.
 3. Run `python manage.py createsuperuser` and (optionally) import historical Desktop Manager licences with `import_manager_db --dry-run` → `--apply`.
 4. Replace `LICENSING_OTP_PROVIDER=console` with a production SMS/WhatsApp provider.
-5. Complete Cashfree production go-live items (rotate previously shared `cfsk_ma_prod_*` Secret Key, whitelist `https://pos.nextoracreations.co.in`, register webhook URL `https://pos.nextoracreations.co.in/api/v1/payments/webhook/`).
-6. Run the 20-point live verification checklist in `deploy/HOSTINGER_DEPLOY.md` and rebuild the Android release APK/AAB pointing to `https://pos.nextoracreations.co.in/api/v1`.
+5. Complete Cashfree production go-live items (rotate previously shared `cfsk_ma_prod_*` Secret Key, whitelist `https://products.nextoracreations.co.in`, register webhook URL `https://products.nextoracreations.co.in/api/v1/payments/webhook/`).
+6. Run the 20-point live verification checklist in `deploy/HOSTINGER_DEPLOY.md` and rebuild the Android release APK/AAB pointing to `https://products.nextoracreations.co.in/api/v1`.

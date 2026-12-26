@@ -1,6 +1,6 @@
 # Nextora POS — Hostinger VPS Production Deployment Guide
 
-Target domain: **`https://pos.nextoracreations.co.in`**
+Target domain: **`https://products.nextoracreations.co.in`**
 
 > **Safety notice:** Always inspect and back up existing Nginx sites, SSL certificates, and databases before applying changes on your Hostinger VPS.
 
@@ -25,7 +25,7 @@ mkdir -p ~/nextora-backups
 
 ## 3. Configure DNS & Firewall
 
-- Ensure an `A` record points `pos.nextoracreations.co.in` to your Hostinger VPS public IPv4.
+- Ensure an `A` record points `products.nextoracreations.co.in` to your Hostinger VPS public IPv4.
 - Keep only `22` (SSH), `80` (HTTP), and `443` (HTTPS) open in UFW:
 
 ```bash
@@ -42,14 +42,14 @@ Never open port `5432` (PostgreSQL), `6379` (Redis), or `8000` (Gunicorn) public
 Copy `.env.example` to `.env` inside `/opt/nextora-pos` and set:
 - `DEBUG=False`
 - Strong random `DJANGO_SECRET_KEY`
-- `ALLOWED_HOSTS=pos.nextoracreations.co.in`
-- `CSRF_TRUSTED_ORIGINS=https://pos.nextoracreations.co.in`
-- `CORS_ALLOWED_ORIGINS=https://pos.nextoracreations.co.in`
+- `ALLOWED_HOSTS=products.nextoracreations.co.in`
+- `CSRF_TRUSTED_ORIGINS=https://products.nextoracreations.co.in`
+- `CORS_ALLOWED_ORIGINS=https://products.nextoracreations.co.in`
 - `POSTGRES_DB`, `POSTGRES_USER`, strong `POSTGRES_PASSWORD`
 - `LICENSING_ED25519_PRIVATE_KEY_B64` (keep strictly private — **back it up encrypted offline!**)
 - `LICENSING_ADMIN_API_TOKEN` (strong random 32+ char token)
 - `LICENSING_OTP_PROVIDER=<production_sms_or_whatsapp_provider>` (do NOT leave `console` in production!)
-- Rotated production `CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY` / `CASHFREE_ENV=production` / `CASHFREE_WEBHOOK_URL=https://pos.nextoracreations.co.in/api/v1/payments/webhook/`
+- Rotated production `CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY` / `CASHFREE_ENV=production` / `CASHFREE_WEBHOOK_URL=https://products.nextoracreations.co.in/api/v1/payments/webhook/`
 
 Restrict file permissions:
 
@@ -79,17 +79,17 @@ docker compose -f docker-compose.prod.yml exec web python manage.py import_manag
 ## 7. Configure Nginx & TLS Certificate
 
 ```bash
-sudo cp deploy/nginx/pos.nextoracreations.co.in.conf /etc/nginx/sites-available/pos.nextoracreations.co.in
-sudo ln -sf /etc/nginx/sites-available/pos.nextoracreations.co.in /etc/nginx/sites-enabled/
-sudo certbot --nginx -d pos.nextoracreations.co.in
+sudo cp deploy/nginx/products.nextoracreations.co.in.conf /etc/nginx/sites-available/products.nextoracreations.co.in
+sudo ln -sf /etc/nginx/sites-available/products.nextoracreations.co.in /etc/nginx/sites-enabled/
+sudo certbot --nginx -d products.nextoracreations.co.in
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
 ## 8. 20-Point Post-Deployment Live Verification Checklist
 
-1. `https://pos.nextoracreations.co.in/` loads over valid HTTPS.
+1. `https://products.nextoracreations.co.in/` loads over valid HTTPS.
 2. Existing landing page assets, pricing (`₹5,499`), and checkout modal work.
-3. `curl https://pos.nextoracreations.co.in/api/licensing/health/` returns HTTP `200` (`"status": "ok"`, `"database": "ok"`, `"signing": "ready"`).
+3. `curl https://products.nextoracreations.co.in/api/licensing/health/` returns HTTP `200` (`"status": "ok"`, `"database": "ok"`, `"signing": "ready"`).
 4. Unauthenticated `GET /admin-portal/licensing/` redirects (`302`) to `/admin-portal/login/`.
 5. Admin login succeeds over HTTPS (CSRF cookie works).
 6. Issuing a licence **without** an Installation ID is blocked.

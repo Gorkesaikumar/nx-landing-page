@@ -1,6 +1,6 @@
 {% load static %}
 <!-- ==========================================================================
-     GLOBAL STICKY PROMOTIONAL TICKER (Component A)
+     GLOBAL STICKY PROMOTIONAL TICKER (Last Chance Offer Recovery System)
      ========================================================================== -->
 <div class="promo-ticker" id="promo-ticker" role="region" aria-label="Nextora POS promotional offer">
   <div class="promo-ticker-inner">
@@ -8,10 +8,10 @@
     <!-- Seamless horizontal marquee -->
     <div class="promo-marquee-viewport" aria-label="Offer highlights">
       <div class="promo-marquee-track">
-        <div class="promo-marquee-group">
+        <div class="promo-marquee-group" data-marquee-group="primary">
           <span class="promo-marquee-item">
             <span class="promo-marquee-dot" aria-hidden="true"></span>
-            <span>Big bumper offer — Nextora POS</span>
+            <span>Bumper offer — Nextora POS</span>
           </span>
           <span class="promo-marquee-item mono">
             <span class="promo-marquee-dot" aria-hidden="true"></span>
@@ -36,10 +36,10 @@
         </div>
 
         <!-- Duplicate group for seamless infinite loop -->
-        <div class="promo-marquee-group" aria-hidden="true">
+        <div class="promo-marquee-group" data-marquee-group="clone" aria-hidden="true">
           <span class="promo-marquee-item">
             <span class="promo-marquee-dot"></span>
-            <span>Big bumper offer — Nextora POS</span>
+            <span>Bumper offer — Nextora POS</span>
           </span>
           <span class="promo-marquee-item mono">
             <span class="promo-marquee-dot"></span>
@@ -65,17 +65,17 @@
       </div>
     </div>
 
-    <!-- Fixed right controls: Honest reservation countdown + Claim CTA -->
+    <!-- Fixed right controls: Single state-driven countdown + Claim/Reclaim CTA -->
     <div class="promo-ticker-controls">
       <div class="promo-ticker-timer" data-offer-timer-wrap>
-        <span class="promo-timer-label" data-offer-status-label>Offer reservation</span>
+        <span class="promo-timer-label" data-offer-status-label>Offer ends in</span>
         <span class="promo-timer-value mono" data-offer-timer aria-live="off">10 : 00</span>
       </div>
-      <div class="promo-ticker-expired mono" data-offer-expired-msg hidden>Offer window expired</div>
+      <div class="promo-ticker-expired mono" data-offer-expired-msg hidden>Final offer ended</div>
 
       <button type="button" class="promo-ticker-cta" data-open-offer-modal>
-        <span>Claim now</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <span data-ticker-cta-label>Claim now</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
 

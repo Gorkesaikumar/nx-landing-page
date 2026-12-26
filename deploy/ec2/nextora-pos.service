@@ -1,0 +1,27 @@
+[Unit]
+Description=Nextora POS Django Gunicorn Application Server
+After=network.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=nextora
+Group=www-data
+WorkingDirectory=/var/www/nx-landing-page
+EnvironmentFile=/var/www/nx-landing-page/.env
+ExecStart=/var/www/nx-landing-page/.venv/bin/gunicorn nextora_pos.wsgi:application \
+  --bind 127.0.0.1:8000 \
+  --workers 3 \
+  --timeout 60 \
+  --access-logfile - \
+  --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

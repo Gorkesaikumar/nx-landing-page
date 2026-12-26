@@ -69,6 +69,8 @@ class Order(models.Model):
     
     # Meta CAPI Event ID for browser / server deduplication
     meta_event_id = models.CharField(max_length=100, blank=True, null=True)
+    # Client/request idempotency key to prevent duplicate orders on repeated requests
+    idempotency_key = models.CharField(max_length=100, unique=True, null=True, blank=True)
     
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

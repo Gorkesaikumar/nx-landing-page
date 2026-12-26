@@ -2661,6 +2661,12 @@ button, input, select, textarea {
   100% { transform: translateX(-50%); }
 }
 
+.promo-ticker[hidden],
+.promo-ticker [hidden],
+.offer-modal-overlay [hidden] {
+  display: none !important;
+}
+
 .promo-ticker-controls {
   display: flex;
   align-items: center;
@@ -2718,6 +2724,51 @@ button, input, select, textarea {
 
 .promo-ticker-cta:hover {
   background-color: #FFFFFF;
+}
+
+.promo-ticker.is-last-chance {
+  background-color: #1A3A2C;
+}
+
+.promo-ticker.is-last-chance .promo-timer-value {
+  color: #F4F5F0;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.promo-ticker.is-final-expired .promo-marquee-track {
+  animation: none;
+}
+
+.offer-modal-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 245, 240, 0.72);
+  margin: 0 0 18px;
+}
+
+.offer-modal-overlay.is-last-chance .offer-modal-badge {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+.offer-modal-overlay.is-final-active .offer-countdown-value {
+  color: var(--color-success);
+}
+
+.offer-modal-overlay.is-final-expired .offer-countdown-box {
+  border-style: solid;
+  border-color: var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee-track {
+    animation: none !important;
+  }
+  .offer-modal-overlay,
+  .offer-modal-card {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 720px) {

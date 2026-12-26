@@ -28,13 +28,15 @@ def _load_dotenv(env_path: Path) -> None:
 
 _load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'nextora-pos-insecure-prod-key-dev-stage-74928197')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get(
+    'SECRET_KEY', 'nextora-pos-insecure-prod-key-dev-stage-74928197'
+)
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.environ.get('ALLOWED_HOSTS', 'pos.nextoracreations.co.in,localhost,127.0.0.1').split(',')
+    for h in os.environ.get('ALLOWED_HOSTS', 'products.nextoracreations.co.in,localhost,127.0.0.1').split(',')
     if h.strip()
 ]
 
@@ -42,7 +44,7 @@ CSRF_TRUSTED_ORIGINS = [
     o.strip()
     for o in os.environ.get(
         'CSRF_TRUSTED_ORIGINS',
-        'https://pos.nextoracreations.co.in,http://localhost:8000,http://127.0.0.1:8000',
+        'https://products.nextoracreations.co.in,http://localhost:8000,http://127.0.0.1:8000',
     ).split(',')
     if o.strip()
 ]
@@ -113,7 +115,14 @@ DATABASES = {
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 if DATABASE_URL:
     import dj_database_url
-    DATABASES['default'] = dj_database_url.parse(DATABASE_URL, conn_max_age=60, ssl_require=False)
+    DATABASES['default'] = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+        conn_health_checks=True,
+        ssl_require=os.environ.get('DB_SSL_REQUIRE', 'False').lower() in ('true', '1', 'yes'),
+    )
+    DATABASES['default'].setdefault('OPTIONS', {})
+    DATABASES['default']['OPTIONS'].setdefault('connect_timeout', 5)
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -132,6 +141,55 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+# Media uploads (persistent volume locally; ready for optional S3 bucket via django-storages/boto3)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', '').strip()
+AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'ap-south-1').strip()
+USE_S3_MEDIA = os.environ.get('USE_S3_MEDIA', 'False').lower() in ('true', '1', 'yes')
+
+# Email Configuration (optional SMTP for production notifications)
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').strip()
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'support@nextoracreations.co.in').strip()
+
+# Structured stdout/stderr logging (rotated by Docker / journald)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        'django.security': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # REST Framework Settings
@@ -142,6 +200,12 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_THROTTLE_RATES': {
+        'order_create': os.environ.get('THROTTLE_ORDER_CREATE', '10/min'),
+        'order_verify': os.environ.get('THROTTLE_ORDER_VERIFY', '30/min'),
+        'order_track': os.environ.get('THROTTLE_ORDER_TRACK', '15/min'),
+        'payment_simulate': os.environ.get('THROTTLE_PAYMENT_SIMULATE', '20/min'),
+    },
 }
 
 # CORS configuration (strict allowlist in production; open only in DEBUG)
@@ -149,7 +213,7 @@ CORS_ALLOW_ALL_ORIGINS = DEBUG
 if not DEBUG:
     CORS_ALLOWED_ORIGINS = [
         o.strip()
-        for o in os.environ.get('CORS_ALLOWED_ORIGINS', 'https://pos.nextoracreations.co.in').split(',')
+        for o in os.environ.get('CORS_ALLOWED_ORIGINS', 'https://products.nextoracreations.co.in').split(',')
         if o.strip()
     ]
 

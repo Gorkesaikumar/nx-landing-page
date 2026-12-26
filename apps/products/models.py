@@ -1,3 +1,4 @@
+from decimal import Decimal, ROUND_HALF_UP
 from django.db import models
 from django.utils.text import slugify
 
@@ -38,17 +39,24 @@ class ProductPackage(models.Model):
 
     @property
     def savings_amount(self):
-        return (self.original_price + self.included_machine_worth) - self.promotional_price
+        return (
+            Decimal(str(self.original_price))
+            + Decimal(str(self.included_machine_worth))
+            - Decimal(str(self.promotional_price))
+        ).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
     @property
     def base_amount(self):
-        # Base amount before GST
-        gst_multiplier = 1 + (self.gst_percentage / 100)
-        return round(self.promotional_price / gst_multiplier, 2)
+        # Base amount before GST using exact Decimal arithmetic
+        promo = Decimal(str(self.promotional_price))
+        gst_pct = Decimal(str(self.gst_percentage))
+        gst_multiplier = Decimal('1') + (gst_pct / Decimal('100'))
+        return (promo / gst_multiplier).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
     @property
     def tax_amount(self):
-        return round(self.promotional_price - self.base_amount, 2)
+        promo = Decimal(str(self.promotional_price))
+        return (promo - self.base_amount).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 class PackageInclusion(models.Model):
     package = models.ForeignKey(ProductPackage, on_delete=models.CASCADE, related_name="inclusions")

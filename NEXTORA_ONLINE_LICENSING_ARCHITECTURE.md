@@ -1,6 +1,6 @@
 # Nextora POS — Online Central Licensing Architecture
 
-Production domain: **`https://pos.nextoracreations.co.in`**
+Production domain: **`https://products.nextoracreations.co.in`**
 
 ## 1. Topology
 

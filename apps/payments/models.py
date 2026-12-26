@@ -36,16 +36,30 @@ class Payment(models.Model):
         return f"Payment for {self.order.order_id} - ₹{self.amount} ({self.payment_status})"
 
 class WebhookEvent(models.Model):
+    STATUS_CHOICES = [
+        ('RECEIVED', 'Received'),
+        ('PROCESSING', 'Processing'),
+        ('PROCESSED', 'Processed'),
+        ('FAILED_RETRYABLE', 'Failed (Retryable)'),
+        ('UNKNOWN_ORDER', 'Unknown Order'),
+        ('IGNORED', 'Ignored'),
+    ]
+
     event_id = models.CharField(max_length=150, unique=True, db_index=True)
     event_type = models.CharField(max_length=100)
+    order_id_ref = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    status = models.CharField(max_length=32, choices=STATUS_CHOICES, default='RECEIVED', db_index=True)
+    attempt_count = models.PositiveIntegerField(default=1)
+    last_error = models.TextField(blank=True, default='')
     payload = models.JSONField(default=dict)
     signature = models.TextField(blank=True)
     is_processed = models.BooleanField(default=False)
     processed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Webhook {self.event_type} - {self.event_id}"
+        return f"Webhook {self.event_type} - {self.event_id} ({self.status})"

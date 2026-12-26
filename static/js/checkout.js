@@ -11,6 +11,15 @@
   let activeOrderData = null;
   let cashfreeInstance = null;
   let initializedMode = null;
+  let isSubmittingCheckout = false;
+  let currentIdempotencyKey = null;
+
+  function generateIdempotencyKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return `ord_${window.crypto.randomUUID()}`;
+    }
+    return `ord_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+  }
 
   const urlParams = new URLSearchParams(window.location.search);
   const attributionData = {
@@ -64,6 +73,7 @@
   function openCheckout() {
     const modal = document.getElementById('checkout-modal');
     if (!modal) return;
+    currentIdempotencyKey = generateIdempotencyKey();
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
     setCheckoutStep(1);
@@ -184,6 +194,9 @@
   }
 
   async function handleProceedToPayment() {
+    if (isSubmittingCheckout) return;
+    isSubmittingCheckout = true;
+
     const btnPay = document.getElementById('btn-confirm-payment');
     const paySpinner = document.getElementById('pay-spinner');
     const payError = document.getElementById('checkout-payment-error');
@@ -192,6 +205,9 @@
     if (btnPay) btnPay.disabled = true;
     if (paySpinner) paySpinner.style.display = 'inline-block';
 
+    if (!currentIdempotencyKey) {
+      currentIdempotencyKey = generateIdempotencyKey();
+    }
     const payload = getFormData();
 
     try {
@@ -200,11 +216,17 @@
         headers: {
           'Content-Type': 'application/json',
           'X-CSRFToken': getCookie('csrftoken') || '',
+          'Idempotency-Key': currentIdempotencyKey,
         },
         body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
+      let result = {};
+      try {
+        result = await response.json();
+      } catch (parseErr) {
+        throw new Error('Unexpected response from server. Please try again.');
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(result.error || 'Unable to initialize checkout. Please check your details.');
@@ -245,12 +267,17 @@
       }
 
       if (checkoutResult && checkoutResult.paymentDetails) {
-        const confirmed = await verifyOrderServerSide(
-          result.order_id,
-          result.meta_event_id,
-          result.total_amount
-        );
-        if (!confirmed) {
+        try {
+          const confirmed = await verifyOrderServerSide(
+            result.order_id,
+            result.meta_event_id,
+            result.total_amount
+          );
+          if (!confirmed) {
+            window.location.href = `/order-confirmation/${result.order_id}/`;
+          }
+        } catch (verifyErr) {
+          console.error('Verification error:', verifyErr);
           window.location.href = `/order-confirmation/${result.order_id}/`;
         }
       }
@@ -258,6 +285,7 @@
       console.error('Checkout error:', err);
       showCheckoutError(err.message || 'Payment initiation failed. Please try again.');
     } finally {
+      isSubmittingCheckout = false;
       if (btnPay) btnPay.disabled = false;
       if (paySpinner) paySpinner.style.display = 'none';
     }
@@ -348,6 +376,7 @@
     if (btnStep2Next) {
       btnStep2Next.addEventListener('click', () => {
         if (validateStep2Form()) {
+          currentIdempotencyKey = generateIdempotencyKey();
           const data = getFormData();
           const reviewCustomer = document.getElementById('review-customer-summary');
           const reviewAddress = document.getElementById('review-address-summary');

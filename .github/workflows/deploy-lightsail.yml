@@ -1,0 +1,70 @@
+name: Deploy Nextora POS to AWS Lightsail
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+concurrency:
+  group: lightsail-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  test-and-validate:
+    name: Django Check, Tests & Docker Validation
+    runs-on: ubuntu-latest
+    env:
+      DEBUG: "True"
+      DJANGO_SECRET_KEY: "ci-test-secret-key-not-used-in-production-0123456789abcdef"
+      LICENSING_ADMIN_API_TOKEN: "ci-test-admin-token"
+      LICENSING_OTP_PROVIDER: "console"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Run full test suite
+        run: python manage.py test apps.licensing apps.orders --verbosity=2
+
+      - name: Validate Docker Compose config
+        env:
+          POSTGRES_PASSWORD: "ci-dummy-password-for-syntax-check"
+        run: |
+          cp .env.example .env
+          docker compose -f deploy/lightsail/docker-compose.lightsail.yml config --quiet
+          rm -f .env
+
+      - name: Validate Docker image build
+        run: docker build -t nx-landing-page-web:ci-check .
+
+  deploy:
+    name: Deploy to AWS Lightsail via SSH
+    needs: test-and-validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/production' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Deploy release on Lightsail
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          port: ${{ secrets.LIGHTSAIL_PORT || 22 }}
+          script_stop: true
+          script: |
+            chmod +x /opt/nx-landing-page/deploy/lightsail/*.sh
+            DEPLOY_BRANCH=production bash /opt/nx-landing-page/deploy/lightsail/deploy.sh
+            sudo nginx -t && sudo systemctl reload nginx
+            curl -fsS https://products.nextoracreations.co.in/api/licensing/health/ >/dev/null || \
+              curl -fsS http://127.0.0.1:8000/api/licensing/health/ >/dev/null

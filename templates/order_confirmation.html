@@ -31,6 +31,13 @@
         <p style="font-size: 15px; color: var(--color-text-secondary); max-width: 540px; margin: 0 auto 28px;">
           Thank you, {{ order.customer.full_name }}. We have received ₹{{ order.total_amount }}. Your software license key is queued and your 58mm thermal printer will ship via courier.
         </p>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            if (window.NextoraOfferCampaign && typeof window.NextoraOfferCampaign.markPurchased === 'function') {
+              window.NextoraOfferCampaign.markPurchased();
+            }
+          });
+        </script>
       {% elif order.status == 'PENDING_PAYMENT' %}
         <div style="width: 56px; height: 56px; background: var(--color-warning-bg); color: var(--color-warning); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1px solid rgba(146, 64, 14, 0.2);">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -89,16 +96,23 @@
 
         <div style="border-top: 1px solid var(--color-border); padding-top: 12px; font-size: 13px; color: var(--color-text-secondary);">
           <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">Delivery destination</div>
-          <div>{{ order.formatted_address }}</div>
-          <div>+91 {{ order.customer.mobile_number }} · {{ order.customer.email }}</div>
+          {% if is_owner_session %}
+            <div>{{ order.formatted_address }}</div>
+            <div>+91 {{ order.customer.mobile_number }} · {{ order.customer.email }}</div>
+          {% else %}
+            <div>{{ order.city }}, {{ order.state }}</div>
+            <div>+91 {{ masked_mobile }} · {{ masked_email }}</div>
+          {% endif %}
         </div>
       </div>
+
+      <div id="verify-status-feedback" style="display: none; font-size: 13px; margin-bottom: 16px; color: var(--color-text-secondary);"></div>
 
       <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
         {% if order.status == 'PENDING_PAYMENT' %}
         <button type="button" class="btn btn-primary" id="btn-recheck-payment">Check payment status</button>
         {% endif %}
-        <a href="/track-order/?order_id={{ order.order_id }}&mobile={{ order.customer.mobile_number }}" class="btn btn-secondary">
+        <a href="/track-order/?order_id={{ order.order_id }}" class="btn btn-secondary">
           Track order
         </a>
         <a href="https://wa.me/{{ brand.WHATSAPP_NUMBER }}?text=Hi%20Nextora%20Team%2C%20I%20need%20help%20with%20order%20{{ order.order_id }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
@@ -110,17 +124,47 @@
 
     {% if order.status == 'PENDING_PAYMENT' %}
     <script>
+      function getConfirmCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return '';
+      }
       async function verifyOrderNow() {
+        const btn = document.getElementById('btn-recheck-payment');
+        const feedback = document.getElementById('verify-status-feedback');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Checking payment...';
+        }
         try {
           const resp = await fetch('/api/v1/orders/{{ order.order_id }}/verify/', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getConfirmCookie('csrftoken') || '',
+            }
           });
           const res = await resp.json();
           if (res.success && res.status === 'PAID') {
             window.location.reload();
+            return;
           }
-        } catch (e) {}
+          if (feedback) {
+            feedback.textContent = res.message || 'Payment is still awaiting confirmation from Cashfree.';
+            feedback.style.display = 'block';
+          }
+        } catch (e) {
+          if (feedback) {
+            feedback.textContent = 'Unable to reach verification server right now. Please try again in a moment.';
+            feedback.style.display = 'block';
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Check payment status';
+          }
+        }
       }
       document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById('btn-recheck-payment');

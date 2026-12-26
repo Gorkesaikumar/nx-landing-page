@@ -145,8 +145,13 @@ class NextoraPOSFlowTests(TestCase):
         with patch('apps.payments.services.cashfree_service.CashfreeService.verify_order_status') as mock_verify:
             mock_verify.return_value = {
                 'order_status': 'PAID',
-                'order_amount': 5499.00,
+                'order_amount': '5499.00',
+                'order_currency': 'INR',
                 'amount_matched': True,
+                'currency_matched': True,
+                'order_id_matched': True,
+                'cf_order_id_matched': True,
+                'cf_order_id': '1234567890',
                 'is_simulation': False,
             }
             resp1 = self.client.post(
@@ -248,8 +253,11 @@ class NextoraPOSFlowTests(TestCase):
             '/terms-and-conditions/',
             '/shipping-policy/',
             '/refund-policy/',
-            '/admin-portal/',
+            '/admin-portal/login/',
         ]
         for url in endpoints:
             res = self.client.get(url)
             self.assertEqual(res.status_code, 200, f"Failed on endpoint: {url}")
+        admin_res = self.client.get('/admin-portal/')
+        self.assertEqual(admin_res.status_code, 302)
+        self.assertIn('/admin-portal/login/', admin_res['Location'])

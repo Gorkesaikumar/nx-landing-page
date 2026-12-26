@@ -242,14 +242,20 @@ def export_certificate_file(license_uuid: str, installation_id: str = '') -> Opt
 
 def ensure_license_for_paid_order(order: Order, actor: str = 'Cashfree Verified') -> Optional[License]:
     """
-    Idempotently creates a 1-year Nextora POS licence when an order becomes PAID.
-    Safe to call from both Cashfree webhook and redirect verification paths.
+    Idempotently creates a 1-year Nextora POS licence when an order becomes PAID
+    (or is in a post-PAID fulfillment state missing a licence).
+    Safe to call from both Cashfree webhook, redirect verification, and reconciliation paths.
     """
-    if not order or order.status != 'PAID':
+    paid_statuses = ('PAID', 'PROCESSING', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED')
+    if not order or order.status not in paid_statuses:
         return None
 
     with transaction.atomic():
-        existing = License.objects.filter(order=order).first()
+        locked_order = Order.objects.select_for_update().filter(pk=order.pk).first()
+        if not locked_order or locked_order.status not in paid_statuses:
+            return None
+
+        existing = License.objects.filter(order=locked_order).first()
         if existing:
             return existing
 
@@ -261,8 +267,8 @@ def ensure_license_for_paid_order(order: Order, actor: str = 'Cashfree Verified'
         lic = License.objects.create(
             license_uuid=str(uuid.uuid4()),
             license_key=key,
-            customer=order.customer,
-            order=order,
+            customer=locked_order.customer,
+            order=locked_order,
             product_code='NEXTORA_MINI_POS',
             product_id='NEXTORA_MINI_POS',
             plan_code='NEXTORA_POS_1_YEAR',
@@ -271,16 +277,16 @@ def ensure_license_for_paid_order(order: Order, actor: str = 'Cashfree Verified'
             max_devices=1,
             license_revision=1,
             offline_grace_days=_default_grace_days(),
-            purchase_date=order.paid_at or now,
-            expires_at=(order.paid_at or now) + timedelta(days=365),
+            purchase_date=locked_order.paid_at or now,
+            expires_at=(locked_order.paid_at or now) + timedelta(days=365),
             source='CASHFREE_ORDER',
-            notes=f'Auto-issued from paid order {order.order_id}',
+            notes=f'Auto-issued from paid order {locked_order.order_id}',
         )
         _record_event(
             lic,
             'GENERATED',
             actor=actor,
-            metadata={'order_id': order.order_id, 'amount': str(order.total_amount)},
+            metadata={'order_id': locked_order.order_id, 'amount': str(locked_order.total_amount)},
         )
         return lic
 

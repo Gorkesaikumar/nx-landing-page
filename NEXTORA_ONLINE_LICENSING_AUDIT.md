@@ -1,7 +1,7 @@
 # Nextora POS — Online Central Licence Management Audit
 
 > **Audit date:** 2026-12-25  
-> **Target production domain:** `https://pos.nextoracreations.co.in`  
+> **Target production domain:** `https://products.nextoracreations.co.in`  
 > **Role of `D:\NEXTORA-POS-MANAGER`:** LEGACY / REFERENCE ONLY (database preserved read-only; no longer required for production licence issuance)
 
 ---
@@ -18,7 +18,7 @@
 - React Native 0.87.1 (`com.nextora.pos.mini`).
 - Already upgraded with: CSPRNG Installation ID fallback, wildcard `*` bypass closed, `keyId` prefix validation, canonical 8-state `<LicenceGuard>` wrapping all protected POS routes, and `<RestoreLicenceCard />` (OTP recovery).
 - **Critical gaps found in `src/services/licensing/license.sync.service.ts`:**
-  1. `DEFAULT_LICENSE_API_BASE` points to old domain `https://license.nextoracreations.co.in/api/v1` instead of `https://pos.nextoracreations.co.in/api/v1`.
+  1. `DEFAULT_LICENSE_API_BASE` points to old domain `https://license.nextoracreations.co.in/api/v1` instead of `https://products.nextoracreations.co.in/api/v1`.
   2. Mobile methods call plural `/licenses/activate/`, `/licenses/validate/`, `/licenses/recover/`, `/licenses/check-renewal/`, `/health/`, whereas Django mounted only `/api/v1/licensing/` (singular) without `/health/`, `/api/licensing/`, or `/licenses/*` compatibility aliases!
 
 ### 1.3 Project C — `D:\nx-landing-page` (Authoritative Central Platform)
@@ -50,11 +50,11 @@
 3. **Admin Portal Upgrade (`/admin-portal/licensing/`):**
    - Add interactive **Details** drawer/modal showing customer details, registered devices + **Deactivate**, **Reissue cert**, audit event timeline, recovery history, and pending activations count.
 4. **Mobile Integration (`D:\nextora_mobile\NextoraMiniPOS`):**
-   - Update `DEFAULT_LICENSE_API_BASE` to `https://pos.nextoracreations.co.in/api/v1`.
-   - Update `license.sync.service.ts` `testConnection()` & `recoverOnline()` / `activateOnline()` / `syncOnline()` to work seamlessly against `pos.nextoracreations.co.in/api/v1` (with `/licensing/health/`, `/licensing/activate/`, `/licensing/verify/`, `/licensing/recover/`, `/licensing/otp/send/`).
+   - Update `DEFAULT_LICENSE_API_BASE` to `https://products.nextoracreations.co.in/api/v1`.
+   - Update `license.sync.service.ts` `testConnection()` & `recoverOnline()` / `activateOnline()` / `syncOnline()` to work seamlessly against `products.nextoracreations.co.in/api/v1` (with `/licensing/health/`, `/licensing/activate/`, `/licensing/verify/`, `/licensing/recover/`, `/licensing/otp/send/`).
 5. **Production Hardening & Hostinger Deployment Kit:**
    - Harden `nextora_pos/settings.py` (HTTPS/proxy/CSRF/cookie/CORS settings gated on `DEBUG=False`, Postgres via `DATABASE_URL`).
-   - Add `requirements.txt`, `Dockerfile`, `docker-compose.prod.yml`, `deploy/entrypoint.sh`, `deploy/nginx/pos.nextoracreations.co.in.conf`, `deploy/HOSTINGER_DEPLOY.md`, and update `.env.example`.
+   - Add `requirements.txt`, `Dockerfile`, `docker-compose.prod.yml`, `deploy/entrypoint.sh`, `deploy/nginx/products.nextoracreations.co.in.conf`, `deploy/HOSTINGER_DEPLOY.md`, and update `.env.example`.
 6. **Verification & Documentation:**
    - Expand Django test suite covering health check, `/api/licensing/` aliases, `/my-licence/` OTP session flow, reissue, and deactivate.
    - Verify `NextoraMiniPOS` Jest tests & `tsc --noEmit`.

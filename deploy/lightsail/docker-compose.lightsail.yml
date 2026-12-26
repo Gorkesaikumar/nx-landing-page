@@ -1,0 +1,110 @@
+# AWS Lightsail Production Stack (Tuned for 2 vCPU / 2 GB RAM / 60 GB SSD)
+# Host Nginx terminates TLS and proxies to 127.0.0.1:8000.
+# Redis & Celery are intentionally omitted — audit confirmed zero usage in codebase.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nx_postgres
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 1024m
+    command:
+      - postgres
+      - -c
+      - max_connections=50
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - wal_buffers=8MB
+      - -c
+      - min_wal_size=64MB
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - log_min_duration_statement=500
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nextora_pos}
+      POSTGRES_USER: ${POSTGRES_USER:-nextora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nextora} -d ${POSTGRES_DB:-nextora_pos}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Intentionally NOT published to host or public internet
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: ${WEB_IMAGE:-nx-landing-page-web:latest}
+    container_name: nx_web
+    restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 1536m
+    env_file:
+      - ../../.env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nextora}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-nextora_pos}
+      DEBUG: "False"
+      GUNICORN_WORKER_CLASS: gthread
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-2}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-60}
+      SKIP_ENTRY_MIGRATE: ${SKIP_ENTRY_MIGRATE:-false}
+      SKIP_ENTRY_COLLECTSTATIC: ${SKIP_ENTRY_COLLECTSTATIC:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Loopback ONLY — host Nginx handles HTTPS termination
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - staticfiles_data:/app/staticfiles
+      - media_data:/app/media
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/licensing/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+    name: nx_postgres_data
+  staticfiles_data:
+    name: nx_staticfiles_data
+  media_data:
+    name: nx_media_data
+
+networks:
+  internal:
+    name: nx_internal
+    driver: bridge
