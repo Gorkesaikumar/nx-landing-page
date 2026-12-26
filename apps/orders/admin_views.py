@@ -11,6 +11,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 
 from apps.orders.models import Customer, Order, OrderStatusHistory
+from apps.products.models import ProductPackage
 from apps.shipping.models import Shipment
 
 PAID_STATUSES = [
@@ -123,6 +124,7 @@ class AdminOrderDashboardView(View):
         pending_shipments = Order.objects.filter(status__in=['PAID', 'PROCESSING', 'PACKED']).count()
         shipped_orders = Order.objects.filter(status__in=['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED']).count()
         pending_payment_count = Order.objects.filter(status='PENDING_PAYMENT').count()
+        checkout_available = ProductPackage.objects.filter(is_active=True, product__is_active=True).exists()
 
         context = {
             'orders': orders_qs[:200],
@@ -137,6 +139,7 @@ class AdminOrderDashboardView(View):
             'pending_shipments': pending_shipments,
             'shipped_orders': shipped_orders,
             'pending_payment_count': pending_payment_count,
+            'checkout_available': checkout_available,
             'status_choices': Order.STATUS_CHOICES,
             'courier_choices': Shipment.COURIER_CHOICES,
             'paid_statuses': PAID_STATUSES,

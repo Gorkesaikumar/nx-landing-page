@@ -6,6 +6,7 @@ from django.views import View
 
 from apps.orders.admin_views import _staff_required_redirect
 from apps.orders.models import Customer
+from apps.products.models import ProductPackage
 from .models import DeviceActivation, License, LicenseCertificate, LicenseEvent, LicenseRecoveryHistory
 from .services.licensing_service import (
     deactivate_device,
@@ -91,6 +92,7 @@ class AdminLicensingDashboardView(View):
             'recovery_count': LicenseRecoveryHistory.objects.count(),
             'recent_recoveries': LicenseRecoveryHistory.objects.select_related('license', 'customer')[:15],
             'recent_activity': LicenseEvent.objects.select_related('license')[:15],
+            'checkout_available': ProductPackage.objects.filter(is_active=True, product__is_active=True).exists(),
             'admin_user_label': request.user.get_full_name() or request.user.username,
             'can_manage_licences': _can_manage_licences(request.user),
         }

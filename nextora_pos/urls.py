@@ -18,6 +18,7 @@ from apps.orders.admin_views import (
     AdminOrderDetailAPIView,
     AdminPrintInvoiceView,
 )
+from apps.products.admin_views import AdminPackagesDashboardView
 from apps.products.views import PricingAPIView
 from apps.payments.views import CashfreeWebhookAPIView, SimulatePaymentAPIView
 from apps.licensing.admin_views import AdminLicensingDashboardView
@@ -48,6 +49,7 @@ urlpatterns = [
     path('admin-portal/logout/', AdminLogoutView.as_view(), name='admin_logout'),
     path('admin-portal/export-csv/', AdminExportCSVView.as_view(), name='admin_export_csv'),
     path('admin-portal/orders/<str:order_id>/detail/', AdminOrderDetailAPIView.as_view(), name='admin_order_detail'),
+    path('admin-portal/packages/', AdminPackagesDashboardView.as_view(), name='admin_packages_dashboard'),
     path('admin-portal/licensing/', AdminLicensingDashboardView.as_view(), name='admin_licensing_dashboard'),
     path('admin-portal/', AdminOrderDashboardView.as_view(), name='admin_dashboard'),
     path('admin-portal/invoice/<str:order_id>/', AdminPrintInvoiceView.as_view(), name='admin_print_invoice'),

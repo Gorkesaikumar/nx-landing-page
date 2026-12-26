@@ -8,7 +8,10 @@ def product_pricing_context(request):
     """
     featured_package = None
     try:
-        featured_package = ProductPackage.objects.filter(is_active=True).prefetch_related(
+        featured_package = ProductPackage.objects.filter(
+            is_active=True,
+            product__is_active=True,
+        ).prefetch_related(
             'inclusions', 'hardware_specs', 'software_specs'
         ).first()
     except Exception:

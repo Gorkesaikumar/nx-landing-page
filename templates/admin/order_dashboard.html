@@ -46,6 +46,13 @@
           <span class="admin-nav-count mono">{{ shipped_orders }}</span>
         </a>
 
+        <div class="admin-nav-label">Catalog</div>
+        <a href="/admin-portal/packages/" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Packages</span>
+          <span class="admin-nav-state {% if checkout_available %}admin-nav-state--active{% else %}admin-nav-state--inactive{% endif %}">{% if checkout_available %}Active{% else %}Inactive{% endif %}</span>
+        </a>
+
         <div class="admin-nav-label">Licensing</div>
         <a href="/admin-portal/licensing/" class="admin-nav-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
@@ -116,6 +123,13 @@
         {{ msg }}
       </div>
       {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not checkout_available %}
+    <div class="admin-alert admin-alert--error" role="alert" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <span><strong>Checkout is inactive:</strong> No active Nextora POS package is currently available for purchase.</span>
+      <a href="/admin-portal/packages/" class="btn btn-sm btn-secondary">Manage Active / Inactive</a>
     </div>
     {% endif %}
 

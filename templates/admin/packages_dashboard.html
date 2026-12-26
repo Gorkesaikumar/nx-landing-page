@@ -1,0 +1,333 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packages &amp; availability — Nextora POS Admin</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body class="admin-body">
+
+<div class="admin-shell">
+
+  <!-- Left Sidebar -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-top">
+      <a href="/admin-portal/" class="admin-brand">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+        <span>Nextora POS</span>
+      </a>
+
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <div class="admin-nav-label">Purchases</div>
+        <a href="/admin-portal/?view=orders" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></svg>
+          <span>All orders</span>
+        </a>
+        <a href="/admin-portal/?view=members" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Purchased members</span>
+        </a>
+        <a href="/admin-portal/?view=pending" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Pending dispatch</span>
+        </a>
+        <a href="/admin-portal/?view=shipped" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Shipped</span>
+        </a>
+
+        <div class="admin-nav-label">Catalog</div>
+        <a href="/admin-portal/packages/" class="admin-nav-item active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Packages</span>
+          <span class="admin-nav-state {% if checkout_available %}admin-nav-state--active{% else %}admin-nav-state--inactive{% endif %}">{% if checkout_available %}Active{% else %}Inactive{% endif %}</span>
+        </a>
+
+        <div class="admin-nav-label">Licensing</div>
+        <a href="/admin-portal/licensing/" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Licences</span>
+        </a>
+
+        <div class="admin-nav-label">Tools</div>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>View storefront</span>
+        </a>
+        <a href="/django-admin/products/productpackage/" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Django admin</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="admin-sidebar-footer">
+      <div class="admin-user-block">
+        <div class="admin-user-avatar" aria-hidden="true">{{ admin_user_label|slice:":1"|upper }}</div>
+        <div class="admin-user-meta">
+          <div class="admin-user-name">{{ admin_user_label }}</div>
+          <div class="admin-user-role">Staff</div>
+        </div>
+      </div>
+      <form method="POST" action="{% url 'admin_logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-secondary btn-block">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button type="button" class="admin-menu-btn" id="btn-admin-menu" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="admin-page-title">Packages &amp; availability</h1>
+          <p class="admin-page-sub">Control whether products and checkout packages are Active or Inactive on the storefront</p>
+        </div>
+      </div>
+
+      <div class="admin-topbar-actions">
+        {% if not checkout_available %}
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="activate_all">
+          <input type="hidden" name="status_filter" value="{{ status_filter }}">
+          <button type="submit" class="btn btn-sm btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>{% if total_packages == 0 %}Create &amp; activate default package{% else %}Activate checkout now{% endif %}</span>
+          </button>
+        </form>
+        {% endif %}
+        <a href="/django-admin/products/productpackage/add/" class="btn btn-sm btn-secondary">Edit in Django admin</a>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="admin-messages">
+      {% for msg in messages %}
+      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% elif msg.tags == 'warning' %}admin-alert--warning{% else %}admin-alert--error{% endif %}" role="status">
+        {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not checkout_available %}
+    <div class="admin-alert admin-alert--error" role="alert" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <div>
+        <strong>Checkout is currently unavailable to customers.</strong>
+        Buyers see <em>"No active Nextora POS package is currently available for purchase."</em> until at least one product and one package are both set to <strong>Active</strong>.
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- KPI Summary -->
+    <section class="admin-stats-grid" aria-label="Catalog summary">
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Checkout status</div>
+        <div class="admin-stat-value {% if checkout_available %}admin-text-success{% else %}admin-text-danger{% endif %}">
+          {% if checkout_available %}Active{% else %}Inactive{% endif %}
+        </div>
+        <div class="admin-stat-meta">
+          {% if checkout_available %}Customers can complete orders{% else %}Purchases blocked at checkout{% endif %}
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Active packages</div>
+        <div class="admin-stat-value mono">{{ purchasable_count }} / {{ total_packages }}</div>
+        <div class="admin-stat-meta">{{ inactive_packages }} inactive package{{ inactive_packages|pluralize }}</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Active products</div>
+        <div class="admin-stat-value mono">{{ active_products }} / {{ total_products }}</div>
+        <div class="admin-stat-meta">Parent product must be Active</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Live package price</div>
+        <div class="admin-stat-value mono">{% if featured_live_package %}₹{{ featured_live_package.promotional_price|floatformat:0 }}{% else %}—{% endif %}</div>
+        <div class="admin-stat-meta">{% if featured_live_package %}{{ featured_live_package.name }}{% else %}No live package{% endif %}</div>
+      </div>
+    </section>
+
+    <!-- Packages Table -->
+    <div class="admin-toolbar">
+      <div class="admin-tabs">
+        <a href="?status=ALL{% if search_query %}&q={{ search_query }}{% endif %}" class="admin-tab {% if status_filter == 'ALL' %}active{% endif %}">All ({{ total_packages }})</a>
+        <a href="?status=ACTIVE{% if search_query %}&q={{ search_query }}{% endif %}" class="admin-tab {% if status_filter == 'ACTIVE' %}active{% endif %}">Active ({{ active_packages }})</a>
+        <a href="?status=INACTIVE{% if search_query %}&q={{ search_query }}{% endif %}" class="admin-tab {% if status_filter == 'INACTIVE' %}active{% endif %}">Inactive ({{ inactive_packages }})</a>
+      </div>
+
+      <form method="GET" class="admin-search-form">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="text" name="q" value="{{ search_query }}" class="form-input admin-search-input" placeholder="Search package name or slug">
+        <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+      </form>
+    </div>
+
+    <div class="admin-table-card">
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Product</th>
+              <th class="align-right">Price</th>
+              <th>Cycle</th>
+              <th>Status</th>
+              <th>Checkout</th>
+              <th class="align-right">Active / Inactive</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pkg in packages %}
+            <tr class="admin-table-row">
+              <td>
+                <div class="admin-cell-primary">{{ pkg.name }}</div>
+                <div class="admin-cell-meta mono">{{ pkg.slug }}{% if pkg.is_featured %} · featured{% endif %}</div>
+              </td>
+              <td>
+                <div class="admin-cell-primary">{{ pkg.product.name }}</div>
+                <div class="admin-cell-meta">
+                  <span class="admin-status {% if pkg.product.is_active %}admin-status--active{% else %}admin-status--inactive{% endif %}">
+                    <span class="admin-status-dot" aria-hidden="true"></span>
+                    <span>{% if pkg.product.is_active %}Product active{% else %}Product inactive{% endif %}</span>
+                  </span>
+                </div>
+              </td>
+              <td class="align-right">
+                <div class="admin-amount mono">₹{{ pkg.promotional_price }}</div>
+                <div class="admin-cell-meta mono">MRP ₹{{ pkg.original_price|floatformat:0 }}</div>
+              </td>
+              <td>
+                <div class="admin-cell-primary">{{ pkg.billing_cycle }}</div>
+                <div class="admin-cell-meta">GST {{ pkg.gst_percentage|floatformat:0 }}%</div>
+              </td>
+              <td>
+                <span class="admin-status {% if pkg.is_active %}admin-status--active{% else %}admin-status--inactive{% endif %}">
+                  <span class="admin-status-dot" aria-hidden="true"></span>
+                  <span>{% if pkg.is_active %}Active{% else %}Inactive{% endif %}</span>
+                </span>
+              </td>
+              <td>
+                {% if pkg.is_active and pkg.product.is_active %}
+                <span class="admin-cell-primary admin-text-success">Live</span>
+                {% else %}
+                <span class="admin-cell-meta">Blocked</span>
+                {% endif %}
+              </td>
+              <td class="align-right">
+                <div class="admin-row-actions">
+                  <form method="POST" class="admin-segmented-toggle" aria-label="Toggle {{ pkg.name }} status">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="set_package_state">
+                    <input type="hidden" name="package_id" value="{{ pkg.id }}">
+                    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                    <button type="submit" name="is_active" value="true" class="admin-toggle-btn {% if pkg.is_active %}is-active{% endif %}" aria-pressed="{% if pkg.is_active %}true{% else %}false{% endif %}">Active</button>
+                    <button type="submit" name="is_active" value="false" class="admin-toggle-btn {% if not pkg.is_active %}is-inactive{% endif %}" aria-pressed="{% if not pkg.is_active %}true{% else %}false{% endif %}">Inactive</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="admin-empty-cell">
+                <div style="margin-bottom: 12px;">No packages found{% if search_query or status_filter != 'ALL' %} matching this filter{% endif %}.</div>
+                {% if total_packages == 0 %}
+                <form method="POST" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="activate_all">
+                  <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                  <button type="submit" class="btn btn-sm btn-primary">Create default Nextora POS package (₹5,499)</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Parent Products Table -->
+    <section class="admin-table-card" style="margin-top: 24px;" aria-label="Products">
+      <div class="admin-card-head" style="padding: 14px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <h2 style="font-size: 14px; font-weight: 600; margin: 0;">Products</h2>
+          <p class="admin-cell-meta" style="margin: 2px 0 0;">Both the product and package must be Active for checkout to accept orders.</p>
+        </div>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Slug</th>
+              <th>Packages</th>
+              <th>Status</th>
+              <th class="align-right">Active / Inactive</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr class="admin-table-row">
+              <td>
+                <div class="admin-cell-primary">{{ product.name }}</div>
+                <div class="admin-cell-meta">{{ product.tagline }}</div>
+              </td>
+              <td class="mono">{{ product.slug }}</td>
+              <td class="mono">{{ product.active_package_count }} / {{ product.package_count }} active</td>
+              <td>
+                <span class="admin-status {% if product.is_active %}admin-status--active{% else %}admin-status--inactive{% endif %}">
+                  <span class="admin-status-dot" aria-hidden="true"></span>
+                  <span>{% if product.is_active %}Active{% else %}Inactive{% endif %}</span>
+                </span>
+              </td>
+              <td class="align-right">
+                <div class="admin-row-actions">
+                  <form method="POST" class="admin-segmented-toggle" aria-label="Toggle {{ product.name }} status">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="set_product_state">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                    <button type="submit" name="is_active" value="true" class="admin-toggle-btn {% if product.is_active %}is-active{% endif %}" aria-pressed="{% if product.is_active %}true{% else %}false{% endif %}">Active</button>
+                    <button type="submit" name="is_active" value="false" class="admin-toggle-btn {% if not product.is_active %}is-inactive{% endif %}" aria-pressed="{% if not product.is_active %}true{% else %}false{% endif %}">Inactive</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="admin-empty-cell">No products created yet. Use "Create default Nextora POS package" above to initialize the catalog.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('btn-admin-menu');
+  const sidebar = document.getElementById('admin-sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('is-open'));
+  }
+});
+</script>
+</body>
+</html>

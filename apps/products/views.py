@@ -10,7 +10,10 @@ class PricingAPIView(APIView):
     Frontend uses this to ensure it never computes or tampers with payment amounts.
     """
     def get(self, request):
-        package = ProductPackage.objects.filter(is_active=True).prefetch_related(
+        package = ProductPackage.objects.filter(
+            is_active=True,
+            product__is_active=True,
+        ).prefetch_related(
             'inclusions', 'hardware_specs', 'software_specs'
         ).first()
 
