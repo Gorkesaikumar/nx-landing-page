@@ -493,3 +493,60 @@ class CentralLicensingTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertNotIn(self.lic.license_key.encode(), resp.content)
         self.assertIn(b'Manage your licence', resp.content)
+
+    def test_23_central_certificate_cross_project_compatibility(self):
+        from apps.licensing.services.licensing_service import export_certificate_file, reissue_certificate
+        import json as _json
+
+        resp = self.client.post(
+            '/api/v1/licensing/admin/licenses/issue/',
+            {
+                'full_name': 'Compat Test Cafe',
+                'mobile_number': '9811122233',
+                'installation_id': 'NM-M-C0MP-A71B-0001',
+                'product_code': 'NEXTORA_MINI_POS',
+                'duration_days': 365,
+            },
+            content_type='application/json',
+            **self.admin_headers,
+        )
+        self.assertEqual(resp.status_code, 201)
+        data = resp.json()
+        env = data['entitlement']
+        payload = env['payload']
+
+        # Envelope contract
+        self.assertEqual(env['schemaVersion'], 1)
+        self.assertEqual(env['algorithm'], 'Ed25519')
+        self.assertTrue(env['publicKeyFingerprint'].startswith(env['keyId']))
+
+        # Cross-project payload contract (compatible with v1.2.x, v1.3.1, and Manager v1.4.3)
+        self.assertEqual(payload['schemaVersion'], 1)
+        self.assertEqual(payload['licenseVersion'], 1)
+        self.assertEqual(payload['productCode'], 'NEXTORA_MINI_POS')
+        self.assertEqual(payload['planCode'], 'NEXTORA_POS_1_YEAR')
+        self.assertEqual(payload['plan'], 'NEXTORA_POS_1_YEAR')
+        self.assertEqual(payload['entitlements'], ['ALL'])
+        self.assertEqual(payload['features'], ['ALL'])
+        self.assertTrue(payload.get('nonce'))
+        self.assertEqual(payload['status'], 'ACTIVE')
+
+        # Signature verification
+        ok, reason = verify_license_envelope(env, _TEST_PUB_B64)
+        self.assertTrue(ok, reason)
+
+        # Byte-for-byte export matches persisted LicenseCertificate
+        exported = export_certificate_file(data['license_id'], 'NM-M-C0MP-A71B-0001')
+        self.assertIsNotNone(exported)
+        fname, raw_json = exported
+        self.assertTrue(fname.endswith('.nextora-license'))
+        self.assertEqual(raw_json, _json.dumps(env, indent=2))
+
+        # Reissue increments revision while keeping device binding
+        lic = License.objects.get(license_uuid=data['license_id'])
+        ok_r, reissued, _ = reissue_certificate(lic, 'NM-M-C0MP-A71B-0001', actor='Admin')
+        self.assertTrue(ok_r)
+        self.assertEqual(reissued['license_revision'], 2)
+        self.assertEqual(reissued['entitlement']['payload']['installationId'], 'NM-M-C0MP-A71B-0001')
+        ok_sig, _ = verify_license_envelope(reissued['entitlement'], _TEST_PUB_B64)
+        self.assertTrue(ok_sig)

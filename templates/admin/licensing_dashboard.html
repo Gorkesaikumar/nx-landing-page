@@ -209,6 +209,63 @@
       </div>
     </div>
 
+    {% if device_credentials %}
+    <section class="admin-table-card" style="margin-top: 20px;" aria-label="Registered device credentials">
+      <div class="admin-card-head" style="padding: 14px 18px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 14px; font-weight: 600; margin: 0;">Registered device credentials</h2>
+        <span class="admin-cell-meta mono">{{ active_credentials }} active</span>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Licence</th>
+              <th>Device ID</th>
+              <th>Key fingerprint</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Last sync</th>
+              <th>Last attempt</th>
+              <th class="align-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cred in device_credentials %}
+            <tr class="admin-table-row">
+              <td class="mono">{{ cred.license.license_key }}</td>
+              <td class="mono">{{ cred.installation_id }}</td>
+              <td>
+                <div class="mono" style="font-size: 12px;">{{ cred.public_key_fingerprint|slice:":16" }}…</div>
+                <div class="admin-cell-meta">{{ cred.algorithm }}</div>
+              </td>
+              <td>
+                <span class="admin-status admin-status--{{ cred.status|lower }}">
+                  <span class="admin-status-dot" aria-hidden="true"></span>
+                  <span>{{ cred.get_status_display }}</span>
+                </span>
+              </td>
+              <td class="mono">{{ cred.registered_at|date:"d M Y H:i" }}</td>
+              <td class="mono">{{ cred.last_sync_at|date:"d M Y H:i"|default:"—" }}</td>
+              <td class="mono">{{ cred.last_recovery_attempt_at|date:"d M Y H:i"|default:"—" }}</td>
+              <td class="align-right">
+                {% if cred.status == 'ACTIVE' and can_manage_licences %}
+                <form method="POST" style="display:inline;" onsubmit="return confirm('Revoke device credential for {{ cred.installation_id }}? Future syncs will require OTP.');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="revoke_credential">
+                  <input type="hidden" name="credential_uuid" value="{{ cred.credential_uuid }}">
+                  <button type="submit" class="btn btn-sm btn-secondary">Revoke key</button>
+                </form>
+                {% else %}
+                <span class="admin-cell-meta">{% if cred.revoked_at %}{{ cred.revoked_at|date:"d M Y" }}{% else %}—{% endif %}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
     {% if recent_recoveries %}
     <section class="admin-table-card" style="margin-top: 20px;">
       <div class="admin-card-head" style="padding: 14px 18px; border-bottom: 1px solid var(--color-border);">

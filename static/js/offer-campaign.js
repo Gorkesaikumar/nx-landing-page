@@ -7,9 +7,9 @@
  *   (or PURCHASE_COMPLETED from any state)
  *
  * Guarantees:
- * - Single countdown interval across ticker + modal (absolute expiry timestamps)
- * - Persistent localStorage state synced across tabs via `storage` events
- * - One-time 10-minute final-chance extension (cannot be regenerated repeatedly)
+ * - Single countdown interval across ticker + modal (absolute expiry timestamp per fresh page load)
+ * - Every fresh website page load starts a new 10:00 countdown (does NOT persist across reloads in localStorage)
+ * - One-time 10-minute final-chance extension within the current page session
  * - Never displays negative countdown values
  * - Accessible modal: Escape, backdrop click, scroll lock, focus restoration
  * - Pure factory `createCampaignController` exported under CommonJS for deterministic tests
@@ -44,7 +44,7 @@
     var clampedSec = Math.max(0, Math.floor(remainingMs / 1000));
     var mins = Math.floor(clampedSec / 60);
     var secs = clampedSec % 60;
-    return String(mins).padStart(2, '0') + ' : ' + String(secs).padStart(2, '0');
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
   }
 
   function createMemoryStorage() {
@@ -273,18 +273,10 @@
     return;
   }
 
+  // Always start a fresh 10-minute countdown on every genuine page load (no localStorage persistence).
   var controller = createCampaignController({
     config: CAMPAIGN_CONFIG,
-    storage: (function () {
-      try {
-        var testKey = '__nextora_ls_test__';
-        window.localStorage.setItem(testKey, '1');
-        window.localStorage.removeItem(testKey);
-        return window.localStorage;
-      } catch (e) {
-        return createMemoryStorage();
-      }
-    })(),
+    storage: createMemoryStorage(),
     now: function () { return Date.now(); },
   });
 
@@ -629,16 +621,7 @@
       }
     });
 
-    // Cross-tab synchronization
-    window.addEventListener('storage', function (e) {
-      if (e.key === CAMPAIGN_CONFIG.storageKey) {
-        var snap = controller.getSnapshot();
-        applyUI(snap);
-        ensureIntervalRunning();
-      }
-    });
-
-    // Tab suspension / return recovery
+    // Tab suspension / return recovery (recalculates from absolute expiry timestamp)
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
         runTick();
@@ -648,6 +631,14 @@
     window.addEventListener('resize', syncStickyHeights);
 
     window.addEventListener('pagehide', function () {
+      stopInterval();
+      if (autoOpenTimerId !== null) {
+        window.clearTimeout(autoOpenTimerId);
+        autoOpenTimerId = null;
+      }
+    });
+
+    window.addEventListener('beforeunload', function () {
       stopInterval();
       if (autoOpenTimerId !== null) {
         window.clearTimeout(autoOpenTimerId);

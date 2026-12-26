@@ -7,7 +7,8 @@ from django.views import View
 from apps.orders.admin_views import _staff_required_redirect
 from apps.orders.models import Customer
 from apps.products.models import ProductPackage
-from .models import DeviceActivation, License, LicenseCertificate, LicenseEvent, LicenseRecoveryHistory
+from .models import DeviceActivation, DeviceCredential, License, LicenseCertificate, LicenseEvent, LicenseRecoveryHistory
+from .services.device_credential_service import revoke_device_credential
 from .services.licensing_service import (
     deactivate_device,
     export_certificate_file,
@@ -50,6 +51,7 @@ class AdminLicensingDashboardView(View):
             filename, content = exported
             resp = HttpResponse(content, content_type='application/json')
             resp['Content-Disposition'] = f'attachment; filename="{filename}"'
+            resp['X-Content-Type-Options'] = 'nosniff'
             return resp
 
         status_filter = request.GET.get('status', 'ALL').upper()
@@ -91,6 +93,8 @@ class AdminLicensingDashboardView(View):
             'active_devices': DeviceActivation.objects.filter(status='ACTIVE').count(),
             'recovery_count': LicenseRecoveryHistory.objects.count(),
             'recent_recoveries': LicenseRecoveryHistory.objects.select_related('license', 'customer')[:15],
+            'device_credentials': DeviceCredential.objects.select_related('license', 'activation')[:50],
+            'active_credentials': DeviceCredential.objects.filter(status='ACTIVE').count(),
             'recent_activity': LicenseEvent.objects.select_related('license')[:15],
             'checkout_available': ProductPackage.objects.filter(is_active=True, product__is_active=True).exists(),
             'admin_user_label': request.user.get_full_name() or request.user.username,
@@ -179,8 +183,17 @@ class AdminLicensingDashboardView(View):
             lic = get_object_or_404(License, license_uuid=request.POST.get('license_uuid'))
             inst_id = request.POST.get('installation_id', '').strip()
             if deactivate_device(lic, inst_id, reason='Deactivated by admin', actor=actor):
+                # Also revoke active device credentials for the detached device
+                for cred in DeviceCredential.objects.filter(license=lic, installation_id=inst_id, status='ACTIVE'):
+                    revoke_device_credential(cred, reason='Device detached by admin', actor=actor)
                 messages.success(request, f'Deactivated device {inst_id}.')
             else:
                 messages.error(request, 'Active device binding not found.')
+
+        elif action == 'revoke_credential':
+            cred = get_object_or_404(DeviceCredential, credential_uuid=request.POST.get('credential_uuid'))
+            reason = request.POST.get('reason') or 'Revoked by admin'
+            revoke_device_credential(cred, reason=reason, actor=actor)
+            messages.success(request, f'Revoked device credential {cred.public_key_fingerprint[:12]} for {cred.installation_id}.')
 
         return redirect('/admin-portal/licensing/')

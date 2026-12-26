@@ -133,6 +133,8 @@ class LicenseRecoveryHistory(models.Model):
 
     METHOD_CHOICES = [
         ('DEVICE_AUTO', 'Automatic device ID'),
+        ('DEVICE_CRYPTO_SYNC', 'Cryptographic device sync'),
+        ('DEVICE_CREDENTIAL_REGISTER', 'Device credential registered'),
         ('MOBILE_OTP', 'Registered mobile OTP'),
         ('DEVICE_REPLACEMENT', 'OTP device replacement'),
         ('ADMIN_REISSUE', 'Admin reissue'),
@@ -167,6 +169,9 @@ class LicenseEvent(models.Model):
         ('RENEWED', 'Licence renewed'),
         ('REVOKED', 'Licence revoked'),
         ('DEVICE_DEACTIVATED', 'Device deactivated'),
+        ('CREDENTIAL_REGISTERED', 'Device credential registered'),
+        ('CREDENTIAL_REVOKED', 'Device credential revoked'),
+        ('SYNC_DENIED', 'Sync denied'),
         ('EXPIRED', 'Licence expired'),
         ('SYNCED', 'Synced with manager'),
     ]
@@ -251,4 +256,95 @@ class OtpChallenge(models.Model):
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['mobile_number', 'purpose', 'is_consumed']),
+        ]
+
+
+class DeviceCredential(models.Model):
+    """
+    Asymmetric device identity bound to a licence + installation.
+    Stores ONLY the device's public key (SPKI DER base64) and SHA-256 fingerprint.
+    Private keys remain non-exportable inside Android Keystore on the device.
+    """
+    STATUS_CHOICES = [
+        ('ACTIVE', 'Active'),
+        ('REVOKED', 'Revoked'),
+    ]
+
+    ALGORITHM_CHOICES = [
+        ('ECDSA_P256_SHA256', 'ECDSA P-256 SHA-256'),
+        ('ED25519', 'Ed25519'),
+    ]
+
+    credential_uuid = models.CharField(max_length=64, unique=True, db_index=True, default=uuid.uuid4)
+    license = models.ForeignKey(License, on_delete=models.CASCADE, related_name='device_credentials')
+    activation = models.ForeignKey(
+        DeviceActivation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='credentials',
+    )
+    installation_id = models.CharField(max_length=128, db_index=True)
+    public_key_spki_b64 = models.TextField()
+    public_key_fingerprint = models.CharField(max_length=64, db_index=True)
+    algorithm = models.CharField(max_length=32, choices=ALGORITHM_CHOICES, default='ECDSA_P256_SHA256')
+    status = models.CharField(max_length=24, choices=STATUS_CHOICES, default='ACTIVE', db_index=True)
+
+    registered_at = models.DateTimeField(default=timezone.now)
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_recovery_attempt_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revocation_reason = models.TextField(blank=True, default='')
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-registered_at']
+        indexes = [
+            models.Index(fields=['installation_id', 'public_key_fingerprint', 'status']),
+            models.Index(fields=['license', 'status']),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['license', 'installation_id', 'public_key_fingerprint'],
+                condition=models.Q(status='ACTIVE'),
+                name='uq_active_credential_per_device_key',
+            ),
+        ]
+
+    def __str__(self):
+        return f"Cred {self.public_key_fingerprint[:12]} -> {self.installation_id} ({self.status})"
+
+
+class DeviceRecoveryChallenge(models.Model):
+    """
+    Short-lived single-use server-generated challenge nonce for cryptographic
+    device proof verification during automatic licence sync/recovery.
+    """
+    challenge_uuid = models.CharField(max_length=64, unique=True, db_index=True, default=uuid.uuid4)
+    nonce_b64 = models.CharField(max_length=128, unique=True, db_index=True)
+    installation_id = models.CharField(max_length=128, db_index=True)
+    product_code = models.CharField(max_length=50, default='NEXTORA_MINI_POS')
+    credential = models.ForeignKey(
+        DeviceCredential,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='challenges',
+    )
+    purpose = models.CharField(max_length=32, default='DEVICE_SYNC')
+    challenge_message = models.TextField()
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    idempotency_key = models.CharField(max_length=128, blank=True, default='', db_index=True)
+
+    is_consumed = models.BooleanField(default=False, db_index=True)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['installation_id', 'is_consumed', 'expires_at']),
         ]

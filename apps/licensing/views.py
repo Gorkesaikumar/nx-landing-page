@@ -12,7 +12,13 @@ from rest_framework.views import APIView
 from apps.orders.models import Customer
 from django.db import connection
 from django.http import HttpResponse
-from .models import DeviceActivation, License, LicenseCertificate, LicenseEvent, LicenseRecoveryHistory
+from .models import DeviceActivation, DeviceCredential, DeviceRecoveryChallenge, License, LicenseCertificate, LicenseEvent, LicenseRecoveryHistory
+from .services.device_credential_service import (
+    issue_sync_challenge,
+    register_device_credential,
+    revoke_device_credential,
+    verify_sync_challenge_and_issue,
+)
 from .services.licensing_service import (
     activate_license,
     deactivate_device,
@@ -186,6 +192,21 @@ class LicensingActivateAPIView(APIView):
             platform=platform,
             app_version=app_version,
         )
+        # Optional cryptographic device credential registration during authorized activation
+        device_pub_key = (request.data.get('device_public_key') or '').strip()
+        if code == 200 and data.get('success') and device_pub_key:
+            lic = License.objects.filter(license_uuid=data.get('license_id')).first()
+            act = DeviceActivation.objects.filter(license=lic, installation_id=device_id.strip().upper().replace(' ', ''), status='ACTIVE').first() if lic else None
+            if lic and act:
+                reg_ok, reg_data, _ = register_device_credential(
+                    license_obj=lic,
+                    activation=act,
+                    public_key_spki_b64=device_pub_key,
+                    algorithm=request.data.get('device_key_algorithm') or 'ECDSA_P256_SHA256',
+                    actor='Mobile App Activation',
+                )
+                if reg_ok:
+                    data['device_credential'] = reg_data
         return Response(data, status=code)
 
 
@@ -258,6 +279,21 @@ class LicensingRecoverAPIView(APIView):
                 app_version=app_version,
                 idempotency_key=idempotency_key,
             )
+            # Register new Android Keystore public key after successful OTP verification
+            device_pub_key = (request.data.get('device_public_key') or '').strip()
+            if code == 200 and data.get('success') and device_pub_key:
+                lic = License.objects.filter(license_uuid=data.get('license_id')).first()
+                act = DeviceActivation.objects.filter(license=lic, installation_id=device_id.strip().upper().replace(' ', ''), status='ACTIVE').first() if lic else None
+                if lic and act:
+                    reg_ok, reg_data, _ = register_device_credential(
+                        license_obj=lic,
+                        activation=act,
+                        public_key_spki_b64=device_pub_key,
+                        algorithm=request.data.get('device_key_algorithm') or 'ECDSA_P256_SHA256',
+                        actor='OTP Recovery',
+                    )
+                    if reg_ok:
+                        data['device_credential'] = reg_data
             return Response(data, status=code)
 
         _, data, code = recover_by_device(
@@ -597,3 +633,116 @@ class LicensingAdminEventsAPIView(APIView):
                 for e in events
             ],
         })
+
+
+class LicensingSyncChallengeAPIView(APIView):
+    """Issues a short-lived single-use challenge nonce for registered device proof."""
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        installation_id = request.data.get('installation_id') or request.data.get('device_id') or ''
+        public_key_fp = request.data.get('public_key_fingerprint') or request.data.get('fingerprint') or ''
+        product_code = request.data.get('product_code') or 'NEXTORA_MINI_POS'
+        _, data, code = issue_sync_challenge(
+            installation_id=installation_id,
+            public_key_fingerprint=public_key_fp,
+            product_code=product_code,
+            ip_address=_client_ip(request),
+        )
+        return Response(data, status=code)
+
+
+class LicensingSyncVerifyAPIView(APIView):
+    """Verifies signed device proof, consumes nonce atomically, and returns Ed25519 licence."""
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        idempotency_key = request.data.get('idempotency_key') or request.headers.get('X-Idempotency-Key', '')
+        _, data, code = verify_sync_challenge_and_issue(
+            challenge_id=request.data.get('challenge_id') or '',
+            nonce_b64=request.data.get('nonce') or '',
+            installation_id=request.data.get('installation_id') or request.data.get('device_id') or '',
+            signature_b64=request.data.get('signature') or '',
+            product_code=request.data.get('product_code') or 'NEXTORA_MINI_POS',
+            device_name=request.data.get('device_name') or '',
+            app_version=request.data.get('app_version') or '',
+            idempotency_key=idempotency_key,
+            ip_address=_client_ip(request),
+        )
+        return Response(data, status=code)
+
+
+class LicensingDeviceCredentialRegisterAPIView(APIView):
+    """
+    Registers a device's asymmetric public key (SPKI DER base64).
+    Requires proof of ownership: valid active licence_key bound to device OR verified OTP.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        installation_id = (request.data.get('installation_id') or request.data.get('device_id') or '').strip().upper().replace(' ', '')
+        public_key_spki_b64 = request.data.get('public_key') or request.data.get('device_public_key') or ''
+        algorithm = request.data.get('algorithm') or request.data.get('device_key_algorithm') or 'ECDSA_P256_SHA256'
+        license_key = (request.data.get('license_key') or '').strip().upper()
+        mobile = request.data.get('mobile_number') or request.data.get('phone') or ''
+        otp = request.data.get('otp') or ''
+
+        if not installation_id or not public_key_spki_b64:
+            return Response({'success': False, 'error': 'installation_id and public_key are required.'}, status=400)
+
+        lic = None
+        act = None
+        actor = 'Mobile App'
+
+        if mobile and otp:
+            ok, norm_mobile, err_code = verify_otp(mobile, otp, purpose='RECOVERY')
+            if not ok:
+                return Response({'success': False, 'reason': err_code, 'error': 'Invalid or expired verification code.'}, status=401)
+            lic = License.objects.select_related('customer').filter(customer__mobile_number=norm_mobile, status='ACTIVE').order_by('-created_at').first()
+            act = DeviceActivation.objects.filter(license=lic, installation_id=installation_id, status='ACTIVE').first() if lic else None
+            actor = 'OTP Verification'
+        elif license_key:
+            lic = License.objects.filter(license_key=license_key, status='ACTIVE').first()
+            act = DeviceActivation.objects.filter(license=lic, installation_id=installation_id, status='ACTIVE').first() if lic else None
+            actor = 'Licence Key Verification'
+        else:
+            return Response({'success': False, 'error': 'Provide license_key or verified mobile_number + otp to register device credential.'}, status=401)
+
+        if not lic or not act:
+            return Response({'success': False, 'error': 'No active matching device binding found.'}, status=403)
+
+        _, data, code = register_device_credential(
+            license_obj=lic,
+            activation=act,
+            public_key_spki_b64=public_key_spki_b64,
+            algorithm=algorithm,
+            actor=actor,
+        )
+        return Response(data, status=code)
+
+
+class LicensingDeviceCredentialRevokeAPIView(APIView):
+    """Revokes a registered device credential (Bearer admin token OR owning customer OTP)."""
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        credential_id = (request.data.get('credential_id') or '').strip()
+        reason = request.data.get('reason') or 'Revoked via API'
+        cred = DeviceCredential.objects.select_related('license', 'license__customer').filter(credential_uuid=credential_id).first()
+        if not cred:
+            return Response({'success': False, 'error': 'Device credential not found.'}, status=404)
+
+        is_admin = _require_admin_token(request)
+        if not is_admin:
+            mobile = request.data.get('mobile_number') or ''
+            otp = request.data.get('otp') or ''
+            ok, norm_mobile, _ = verify_otp(mobile, otp, purpose='DEACTIVATE')
+            if not ok or norm_mobile != normalize_mobile(cred.license.customer.mobile_number):
+                return Response({'success': False, 'error': 'Unauthorized.'}, status=401)
+
+        revoke_device_credential(cred, reason=reason, actor='Admin API' if is_admin else 'Customer OTP')
+        return Response({'success': True, 'credential_id': cred.credential_uuid, 'status': cred.status})

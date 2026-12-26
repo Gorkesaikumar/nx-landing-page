@@ -11,6 +11,8 @@ from .views import (
     LicensingAdminValidateInstallationAPIView,
     LicensingCheckRenewalAPIView,
     LicensingDeactivateDeviceAPIView,
+    LicensingDeviceCredentialRegisterAPIView,
+    LicensingDeviceCredentialRevokeAPIView,
     LicensingDeviceRegisterAPIView,
     LicensingHealthAPIView,
     LicensingPublicKeyAPIView,
@@ -18,6 +20,8 @@ from .views import (
     LicensingRenewAPIView,
     LicensingSendOtpAPIView,
     LicensingStatusAPIView,
+    LicensingSyncChallengeAPIView,
+    LicensingSyncVerifyAPIView,
     LicensingVerifyAPIView,
 )
 
@@ -34,6 +38,10 @@ urlpatterns = [
     path('device/deactivate/', LicensingDeactivateDeviceAPIView.as_view(), name='licensing_device_deactivate'),
     path('status/', LicensingStatusAPIView.as_view(), name='licensing_status'),
     path('device/register/', LicensingDeviceRegisterAPIView.as_view(), name='licensing_device_register'),
+    path('device/credential/register/', LicensingDeviceCredentialRegisterAPIView.as_view(), name='licensing_device_credential_register'),
+    path('device/credential/revoke/', LicensingDeviceCredentialRevokeAPIView.as_view(), name='licensing_device_credential_revoke'),
+    path('sync/challenge/', LicensingSyncChallengeAPIView.as_view(), name='licensing_sync_challenge'),
+    path('sync/verify/', LicensingSyncVerifyAPIView.as_view(), name='licensing_sync_verify'),
 
     # Admin / Desktop Manager Sync API (Bearer token protected)
     path('admin/summary/', LicensingAdminSummaryAPIView.as_view(), name='licensing_admin_summary'),

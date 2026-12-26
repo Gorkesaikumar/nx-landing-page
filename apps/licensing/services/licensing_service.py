@@ -166,6 +166,7 @@ def build_signed_certificate(
         'productCode': license_obj.product_code,
         'productId': license_obj.product_id,
         'planCode': license_obj.plan_code,
+        'plan': license_obj.plan_code,
         'licenseType': license_obj.license_type,
         'customerName': license_obj.customer.full_name,
         'installationId': activation.installation_id,
@@ -176,6 +177,9 @@ def build_signed_certificate(
         'expiresAt': _utc_iso(license_obj.expires_at),
         'licenseRevision': int(license_obj.license_revision),
         'offlineGraceDays': int(license_obj.offline_grace_days),
+        'features': ['ALL'],
+        'entitlements': ['ALL'],
+        'nonce': str(uuid.uuid4()),
     }
     if previous_device_id:
         payload['previousDeviceId'] = previous_device_id
