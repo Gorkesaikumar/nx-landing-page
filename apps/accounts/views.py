@@ -18,6 +18,8 @@ from .models import (
     RefreshTokenSession,
     RegisteredDevice,
 )
+from .permissions import get_device_permissions
+from .restaurant_service import get_restaurant_for_subscription, serialize_restaurant_profile
 from .services import (
     LOGIN_LOCKOUT_MINUTES,
     MAX_FAILED_LOGIN_ATTEMPTS,
@@ -182,12 +184,14 @@ class AuthLoginAPIView(APIView):
 
         tokens = issue_token_pair(user=user, device=device_obj, ip_address=ip, user_agent=ua)
         sub = get_primary_subscription(user)
+        rest = get_restaurant_for_subscription(sub)
         AccountAuditLog.objects.create(
             user=user,
             event_type='LOGIN_SUCCESS',
             actor=user.username,
             ip_address=ip or None,
             installation_id=device_obj.installation_id if device_obj else '',
+            metadata={'device_role': device_obj.device_role if device_obj else ''},
         )
         return Response(
             {
@@ -200,6 +204,10 @@ class AuthLoginAPIView(APIView):
                     'mobile': profile.registered_mobile if profile else '',
                 },
                 'device': device_payload,
+                'device_role': device_obj.device_role if device_obj else None,
+                'device_permissions': get_device_permissions(device_obj.device_role) if device_obj else None,
+                'has_restaurant_profile': bool(rest),
+                'restaurant_profile': serialize_restaurant_profile(rest, sub, device_obj) if rest else None,
                 'subscription': build_subscription_status_payload(sub, device_obj),
             },
             status=200,
@@ -260,6 +268,7 @@ class AuthMeAPIView(APIView):
         profile = getattr(request.user, 'nextora_profile', None)
         dev = _current_device_from_request(request)
         sub = get_primary_subscription(request.user)
+        rest = get_restaurant_for_subscription(sub)
         return Response({
             'success': True,
             'user': {
@@ -273,6 +282,10 @@ class AuthMeAPIView(APIView):
             },
             'subscription': build_subscription_status_payload(sub, dev),
             'current_device': serialize_device(dev) if dev else None,
+            'device_role': dev.device_role if dev else None,
+            'device_permissions': get_device_permissions(dev.device_role) if dev else None,
+            'has_restaurant_profile': bool(rest),
+            'restaurant_profile': serialize_restaurant_profile(rest, sub, dev) if rest else None,
         })
 
 
@@ -434,9 +447,21 @@ class DevicesHeartbeatAPIView(APIView):
             dev.app_version = app_ver
         dev.save(update_fields=['last_seen_at', 'app_version', 'updated_at'])
         sub = get_primary_subscription(request.user)
+        payload = getattr(request, 'account_token_payload', {}) or {}
+        token_pv = int(payload.get('pv') or 1)
+        token_role = str(payload.get('role') or '')
+        role_changed = (token_role and token_role != dev.device_role) or (token_pv != dev.permission_version)
+        rest = get_restaurant_for_subscription(sub)
         return Response({
             'success': True,
             'device': serialize_device(dev),
+            'device_role': dev.device_role,
+            'device_permissions': get_device_permissions(dev.device_role),
+            'permission_version': dev.permission_version,
+            'role_changed': bool(role_changed),
+            'has_restaurant_profile': bool(rest),
+            'restaurant_profile_version': rest.profile_version if rest else 0,
+            'last_synced_at': rest.last_synced_at.isoformat() if (rest and rest.last_synced_at) else None,
             'subscription': build_subscription_status_payload(sub, dev),
         })
 

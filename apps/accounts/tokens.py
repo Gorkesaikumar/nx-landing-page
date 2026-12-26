@@ -40,7 +40,13 @@ def hash_opaque_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
 
 
-def create_access_token(user_id: int, session_uuid: str, device_uuid: Optional[str] = None) -> Tuple[str, int]:
+def create_access_token(
+    user_id: int,
+    session_uuid: str,
+    device_uuid: Optional[str] = None,
+    device_role: str = '',
+    permission_version: int = 1,
+) -> Tuple[str, int]:
     now = int(time.time())
     exp = now + ACCESS_TOKEN_TTL_SECONDS
     header = {'alg': 'HS256', 'typ': 'JWT'}
@@ -48,6 +54,8 @@ def create_access_token(user_id: int, session_uuid: str, device_uuid: Optional[s
         'sub': str(user_id),
         'sid': session_uuid,
         'did': device_uuid or '',
+        'role': device_role or '',
+        'pv': int(permission_version or 1),
         'iat': now,
         'exp': exp,
         'jti': uuid.uuid4().hex,
@@ -102,6 +110,8 @@ def issue_token_pair(
         user_id=user.pk,
         session_uuid=session.session_uuid,
         device_uuid=device.device_uuid if device else None,
+        device_role=device.device_role if device else '',
+        permission_version=device.permission_version if device else 1,
     )
     return {
         'access_token': access_token,
@@ -208,12 +218,17 @@ class AccountJWTAuthentication(authentication.BaseAuthentication):
             if sess and sess.revoked_at is not None:
                 raise exceptions.AuthenticationFailed('Session has been revoked.')
 
-        # Check bound device wasn't revoked
+        # Check bound device wasn't revoked and attach live device (role/permission_version are always authoritative from DB)
         did = payload.get('did')
         if did:
-            dev = RegisteredDevice.objects.filter(device_uuid=did).first()
+            dev = (
+                RegisteredDevice.objects.select_related('subscription', 'restaurant', 'customer')
+                .filter(device_uuid=did)
+                .first()
+            )
             if dev and dev.status != 'ACTIVE':
                 raise exceptions.AuthenticationFailed('Device has been revoked.')
+            request._nextora_registered_device = dev
 
         request.account_token_payload = payload
         return (user, token)

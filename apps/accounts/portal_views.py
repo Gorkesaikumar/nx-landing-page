@@ -14,8 +14,20 @@ from django.views import View
 
 from apps.orders.admin_views import _staff_required_redirect
 from apps.orders.models import Customer
-from .models import AccountAuditLog, CustomerProfile, POSSubscription, RefreshTokenSession, RegisteredDevice
-from .services import get_primary_subscription, register_or_replace_device, revoke_registered_device
+from .models import (
+    AccountAuditLog,
+    CustomerProfile,
+    POSSubscription,
+    RefreshTokenSession,
+    RegisteredDevice,
+    RestaurantProfile,
+)
+from .services import (
+    assign_device_role,
+    get_primary_subscription,
+    register_or_replace_device,
+    revoke_registered_device,
+)
 
 User = get_user_model()
 
@@ -43,13 +55,17 @@ class CustomerDevicesPortalView(View):
         sub = get_primary_subscription(request.user)
         devices = list(sub.registered_devices.all()) if sub else []
         active_devices = [d for d in devices if d.status == 'ACTIVE']
-        audit_logs = AccountAuditLog.objects.filter(user=request.user)[:20]
+        billing_device = next((d for d in active_devices if d.device_role == 'BILLING_DEVICE'), None)
+        restaurant = RestaurantProfile.objects.filter(subscription=sub).first() if sub else None
+        audit_logs = list(AccountAuditLog.objects.filter(user=request.user)[:30])
 
         return render(request, self.template_name, {
             'authenticated': True,
             'subscription': sub,
+            'restaurant': restaurant,
             'devices': devices,
             'active_count': len(active_devices),
+            'billing_device': billing_device,
             'max_devices': sub.max_devices if sub else 3,
             'audit_logs': audit_logs,
         })
@@ -91,6 +107,45 @@ class CustomerDevicesPortalView(View):
                 messages.success(request, 'Device removed. It will be denied on its next server sync.')
             else:
                 messages.error(request, data.get('error') or 'Could not remove device.')
+
+        elif action == 'assign_role':
+            dev_uuid = (request.POST.get('device_uuid') or '').strip()
+            new_role = (request.POST.get('device_role') or '').strip().upper()
+            ok, data, _ = assign_device_role(
+                user=request.user,
+                device_uuid=dev_uuid,
+                new_role=new_role,
+                actor=request.user.username,
+            )
+            if ok:
+                if data.get('changed'):
+                    label = 'Billing Device' if new_role == 'BILLING_DEVICE' else 'Analytics Device (read-only)'
+                    messages.success(request, f'Device role updated to {label}. Connected devices will reflect this on their next sync.')
+                else:
+                    messages.success(request, 'Device already has that role.')
+            else:
+                messages.error(request, data.get('error') or 'Could not update device role.')
+
+        elif action == 'replace_device':
+            old_uuid = (request.POST.get('device_uuid') or '').strip()
+            new_install = (request.POST.get('new_installation_id') or '').strip()
+            new_name = (request.POST.get('device_name') or 'Replacement Device').strip()
+            if not new_install:
+                messages.error(request, 'Enter the new device Installation ID to replace this device.')
+            else:
+                ok, data, _ = register_or_replace_device(
+                    user=request.user,
+                    installation_id=new_install,
+                    device_name=new_name,
+                    platform='ANDROID',
+                    replace_device_uuid=old_uuid,
+                )
+                if ok:
+                    assigned = data.get('device', {}).get('device_role', 'ANALYTICS_DEVICE')
+                    role_txt = 'Billing Device' if assigned == 'BILLING_DEVICE' else 'Analytics Device'
+                    messages.success(request, f'Device replaced successfully as {role_txt}.')
+                else:
+                    messages.error(request, data.get('error') or 'Could not replace device.')
 
         return redirect('/my-devices/')
 
