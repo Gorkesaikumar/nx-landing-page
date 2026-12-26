@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage My Devices — Nextora POS</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body class="admin-body" style="padding: 24px 16px;">
+  <div style="max-width: 960px; margin: 0 auto;">
+    <header style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+      <a href="/" class="admin-brand" style="padding:0;">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+        <span>Nextora POS</span>
+      </a>
+      {% if authenticated %}
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="logout">
+        <button type="submit" class="btn btn-sm btn-secondary">Sign out</button>
+      </form>
+      {% endif %}
+    </header>
+
+    {% if messages %}
+    <div class="admin-messages">
+      {% for msg in messages %}
+      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not authenticated %}
+    <div class="admin-login-card" style="max-width:420px; margin:40px auto;">
+      <h1 class="admin-login-title">Manage My Devices</h1>
+      <p class="admin-login-sub">Sign in with your Nextora POS account to view or remove registered devices (max 3 per subscription).</p>
+      <form method="POST" class="admin-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="login">
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username or Email</label>
+          <input id="id_username" type="text" name="username" class="form-input" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_password">Password</label>
+          <input id="id_password" type="password" name="password" class="form-input" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="admin-stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Active Devices</div>
+        <div class="admin-stat-value mono">{{ active_count }} / {{ max_devices }}</div>
+        <div class="admin-stat-meta">Maximum allowed on your plan</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Subscription Status</div>
+        <div class="admin-stat-value">{{ subscription.effective_status|default:"NONE" }}</div>
+        <div class="admin-stat-meta">{{ subscription.product_code|default:"NEXTORA_MINI_POS" }}</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Expiry Date</div>
+        <div class="admin-stat-value mono" style="font-size:22px;">{% if subscription and subscription.expires_at %}{{ subscription.expires_at|date:"d M Y" }}{% else %}—{% endif %}</div>
+        <div class="admin-stat-meta">Offline grace: {{ subscription.offline_grace_days|default:7 }} days</div>
+      </div>
+    </div>
+
+    <div class="admin-table-card">
+      <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+        <h2 style="font-size:15px; font-weight:600; margin:0;">Registered Devices</h2>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Platform</th>
+              <th>App</th>
+              <th>Registered</th>
+              <th>Last active</th>
+              <th>Status</th>
+              <th class="align-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in devices %}
+            <tr class="admin-table-row">
+              <td>
+                <div class="admin-cell-primary">{{ d.device_name|default:"Android Device" }}</div>
+                <div class="admin-cell-meta mono">{{ d.installation_id }}</div>
+              </td>
+              <td>{{ d.platform }}</td>
+              <td class="mono">{{ d.app_version|default:"—" }}</td>
+              <td class="mono">{{ d.registered_at|date:"d M Y H:i" }}</td>
+              <td class="mono">{{ d.last_seen_at|date:"d M Y H:i" }}</td>
+              <td>
+                <span class="admin-status admin-status--{{ d.status|lower }}">
+                  <span class="admin-status-dot"></span>
+                  <span>{{ d.get_status_display }}</span>
+                </span>
+              </td>
+              <td class="align-right">
+                {% if d.status == 'ACTIVE' %}
+                <form method="POST" style="display:inline;" onsubmit="return confirm('Remove {{ d.device_name|escapejs }}? It will be signed out on its next server check.');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="remove_device">
+                  <input type="hidden" name="device_uuid" value="{{ d.device_uuid }}">
+                  <button type="submit" class="btn btn-sm btn-secondary">Remove device</button>
+                </form>
+                {% else %}
+                <span class="admin-cell-meta">{{ d.revoked_at|date:"d M Y"|default:"Inactive" }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="admin-empty-cell">No devices registered yet. Log in on Nextora Mini POS to activate your first device.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

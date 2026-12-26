@@ -1,0 +1,298 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer accounts &amp; devices — Nextora POS Admin</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-top">
+      <a href="/admin-portal/" class="admin-brand">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+        <span>Nextora POS</span>
+      </a>
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <div class="admin-nav-label">Purchases</div>
+        <a href="/admin-portal/?view=orders" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/></svg>
+          <span>All orders</span>
+        </a>
+        <div class="admin-nav-label">Catalog</div>
+        <a href="/admin-portal/packages/" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Packages</span>
+          <span class="admin-nav-state {% if checkout_available %}admin-nav-state--active{% else %}admin-nav-state--inactive{% endif %}">{% if checkout_available %}Active{% else %}Inactive{% endif %}</span>
+        </a>
+        <div class="admin-nav-label">Accounts</div>
+        <a href="/admin-portal/accounts/" class="admin-nav-item active">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Subscriptions &amp; devices</span>
+          <span class="admin-nav-count mono">{{ total_subscriptions }}</span>
+        </a>
+        <div class="admin-nav-label">Licensing</div>
+        <a href="/admin-portal/licensing/" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Legacy licences</span>
+        </a>
+        <div class="admin-nav-label">Tools</div>
+        <a href="/my-devices/" target="_blank" rel="noopener noreferrer" class="admin-nav-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Customer device portal</span>
+        </a>
+      </nav>
+    </div>
+    <div class="admin-sidebar-footer">
+      <div class="admin-user-block">
+        <div class="admin-user-avatar">{{ admin_user_label|slice:":1"|upper }}</div>
+        <div>
+          <div class="admin-user-name">{{ admin_user_label }}</div>
+          <div class="admin-user-role">Staff</div>
+        </div>
+      </div>
+      <form method="POST" action="{% url 'admin_logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-secondary btn-block">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <div>
+          <h1 class="admin-page-title">Customer accounts &amp; devices</h1>
+          <p class="admin-page-sub">Server-managed subscriptions, 3-device enforcement, login audits, and suspensions</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('create-account-modal').classList.add('active')">Create account</button>
+    </header>
+
+    {% if messages %}
+    <div class="admin-messages">
+      {% for msg in messages %}
+      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Total subscriptions</div>
+        <div class="admin-stat-value mono">{{ total_subscriptions }}</div>
+        <div class="admin-stat-meta">{{ active_subscriptions }} active</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Active devices</div>
+        <div class="admin-stat-value mono">{{ active_devices_count }}</div>
+        <div class="admin-stat-meta">Enforced max 3 per account</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Failed logins</div>
+        <div class="admin-stat-value mono">{{ failed_logins_count }}</div>
+        <div class="admin-stat-meta">Brute-force audited</div>
+      </div>
+      <div class="admin-stat-card">
+        <div class="admin-stat-label">Offline grace policy</div>
+        <div class="admin-stat-value mono">7d</div>
+        <div class="admin-stat-meta">Configurable server-side</div>
+      </div>
+    </section>
+
+    <div class="admin-table-card">
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Devices</th>
+              <th>Expiry</th>
+              <th class="align-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in subscriptions %}
+            <tr class="admin-table-row">
+              <td class="mono">{{ sub.user.username|default:"—" }}</td>
+              <td>
+                <div class="admin-cell-primary">{{ sub.customer.full_name }}</div>
+                <div class="admin-cell-meta mono">+91 {{ sub.customer.mobile_number }}</div>
+              </td>
+              <td>
+                <span class="admin-status admin-status--{{ sub.effective_status|lower }}">
+                  <span class="admin-status-dot"></span>
+                  <span>{{ sub.effective_status }}</span>
+                </span>
+              </td>
+              <td class="mono">{{ sub.active_list|length }} / {{ sub.max_devices }}</td>
+              <td class="mono">{{ sub.expires_at|date:"d M Y"|default:"Perpetual" }}</td>
+              <td class="align-right">
+                <div class="admin-row-actions">
+                  <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="renew_subscription">
+                    <input type="hidden" name="subscription_uuid" value="{{ sub.subscription_uuid }}">
+                    <button type="submit" class="btn btn-sm btn-secondary">+1 yr</button>
+                  </form>
+                  <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_suspend">
+                    <input type="hidden" name="subscription_uuid" value="{{ sub.subscription_uuid }}">
+                    <button type="submit" class="btn btn-sm btn-secondary">{% if sub.status == 'SUSPENDED' %}Reactivate{% else %}Suspend{% endif %}</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="admin-empty-cell">No server-managed accounts created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if devices %}
+    <section class="admin-table-card" style="margin-top:20px;">
+      <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+        <h2 style="font-size:14px; font-weight:600; margin:0;">Registered devices</h2>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Customer</th>
+              <th>Registered</th>
+              <th>Last active</th>
+              <th>Status</th>
+              <th class="align-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dev in devices %}
+            <tr class="admin-table-row">
+              <td>
+                <div class="admin-cell-primary">{{ dev.device_name|default:dev.platform }}</div>
+                <div class="admin-cell-meta mono">{{ dev.installation_id }}</div>
+              </td>
+              <td>{{ dev.customer.full_name }}</td>
+              <td class="mono">{{ dev.registered_at|date:"d M Y H:i" }}</td>
+              <td class="mono">{{ dev.last_seen_at|date:"d M Y H:i" }}</td>
+              <td>
+                <span class="admin-status admin-status--{{ dev.status|lower }}">
+                  <span class="admin-status-dot"></span>
+                  <span>{{ dev.get_status_display }}</span>
+                </span>
+              </td>
+              <td class="align-right">
+                {% if dev.status == 'ACTIVE' %}
+                <form method="POST" style="display:inline;" onsubmit="return confirm('Revoke {{ dev.installation_id }}?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="revoke_device">
+                  <input type="hidden" name="device_uuid" value="{{ dev.device_uuid }}">
+                  <button type="submit" class="btn btn-sm btn-secondary">Revoke</button>
+                </form>
+                {% else %}
+                <span class="admin-cell-meta">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if audit_logs %}
+    <section class="admin-table-card" style="margin-top:20px;">
+      <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+        <h2 style="font-size:14px; font-weight:600; margin:0;">Security &amp; login audit log</h2>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Actor</th>
+              <th>Device</th>
+              <th>IP</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in audit_logs %}
+            <tr class="admin-table-row">
+              <td>{{ log.get_event_type_display }}</td>
+              <td class="mono">{{ log.actor }}</td>
+              <td class="mono">{{ log.installation_id|default:"—" }}</td>
+              <td class="mono">{{ log.ip_address|default:"—" }}</td>
+              <td class="mono">{{ log.created_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+</div>
+
+<div id="create-account-modal" class="checkout-modal-overlay" onclick="if(event.target === this) this.classList.remove('active');">
+  <div class="checkout-modal-box" style="max-width:480px;">
+    <div class="modal-header-bar">
+      <h3>Create customer account</h3>
+      <button type="button" class="modal-close-btn" onclick="document.getElementById('create-account-modal').classList.remove('active')">&times;</button>
+    </div>
+    <form method="POST" class="modal-body">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_account">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+          <input type="text" name="username" class="form-input mono" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-input" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Customer / business name *</label>
+        <input type="text" name="full_name" class="form-input" required>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mobile (10 digits) *</label>
+          <input type="tel" name="mobile_number" class="form-input mono" maxlength="10" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-input">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Validity (days)</label>
+          <input type="number" name="duration_days" value="365" class="form-input mono">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max devices</label>
+          <input type="number" name="max_devices" value="3" min="1" max="10" class="form-input mono">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Create account &amp; activate</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

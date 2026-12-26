@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     'apps.shipping',
     'apps.analytics',
     'apps.licensing',
+    'apps.accounts',
 ]
 
 MIDDLEWARE = [
