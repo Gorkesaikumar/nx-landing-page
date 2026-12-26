@@ -10,123 +10,338 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/my-devices.css' %}">
 </head>
-<body class="admin-body" style="padding: 24px 16px;">
-  <div style="max-width: 960px; margin: 0 auto;">
-    <header style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
-      <a href="/" class="admin-brand" style="padding:0;">
-        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="nav-logo-img">
+<body class="devices-page">
+  <header class="devices-header">
+    <div class="devices-container devices-header-inner">
+      <a href="/" class="devices-brand" aria-label="Nextora POS home">
+        <img src="{% static 'images/logo-original.jpg' %}" alt="Nextora POS" class="devices-brand-logo" width="28" height="28">
         <span>Nextora POS</span>
       </a>
       {% if authenticated %}
-      <form method="POST">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="logout">
-        <button type="submit" class="btn btn-sm btn-secondary">Sign out</button>
-      </form>
+      <div class="devices-header-actions">
+        <form method="POST" class="devices-logout-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-secondary devices-signout-btn">
+            <svg class="devices-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Sign out</span>
+          </button>
+        </form>
+      </div>
       {% endif %}
-    </header>
-
-    {% if messages %}
-    <div class="admin-messages">
-      {% for msg in messages %}
-      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}">{{ msg }}</div>
-      {% endfor %}
     </div>
-    {% endif %}
+  </header>
 
-    {% if not authenticated %}
-    <div class="admin-login-card" style="max-width:420px; margin:40px auto;">
-      <h1 class="admin-login-title">Manage My Devices</h1>
-      <p class="admin-login-sub">Sign in with your Nextora POS account to view or remove registered devices (max 3 per subscription).</p>
-      <form method="POST" class="admin-login-form">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="login">
-        <div class="form-group">
-          <label class="form-label" for="id_username">Username or Email</label>
-          <input id="id_username" type="text" name="username" class="form-input" required autocomplete="username">
+  <main class="devices-main">
+    <div class="devices-container">
+      {% if messages %}
+      <div class="devices-messages" role="status" aria-live="polite">
+        {% for msg in messages %}
+        <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if not authenticated %}
+      <section class="devices-login-card" aria-labelledby="login-heading">
+        <h1 id="login-heading" class="devices-login-title">Manage My Devices</h1>
+        <p class="devices-login-sub">Sign in with your Nextora POS account to view or remove registered devices (max 3 per subscription).</p>
+        <form method="POST" class="devices-login-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="login">
+          <div class="form-group">
+            <label class="form-label" for="id_username">Username or email</label>
+            <input id="id_username" type="text" name="username" class="form-input" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_password">Password</label>
+            <input id="id_password" type="password" name="password" class="form-input" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+      </section>
+      {% else %}
+      <div class="devices-page-head">
+        <h1 class="devices-page-title">My devices</h1>
+        <p class="devices-page-sub">Manage active Nextora POS terminals and monitor your subscription status.</p>
+      </div>
+
+      {% with sub_status=subscription.effective_status|default:"NONE" %}
+      <section class="devices-summary-grid" aria-label="Subscription summary">
+        <article class="devices-stat-card">
+          <h2 class="devices-stat-label">Active Devices</h2>
+          <p class="devices-stat-value mono devices-stat-value--nowrap">{{ active_count }} / {{ max_devices }}</p>
+          <p class="devices-stat-meta">Maximum allowed on your plan</p>
+        </article>
+
+        <article class="devices-stat-card devices-stat-card--{{ sub_status|lower }}">
+          <h2 class="devices-stat-label">Subscription Status</h2>
+          <p class="devices-stat-value devices-stat-value--status">
+            <span class="devices-stat-dot" aria-hidden="true"></span>
+            <span>{{ sub_status }}</span>
+          </p>
+          <p class="devices-stat-meta devices-product-code">{{ subscription.product_code|default:"NEXTORA_MINI_POS" }}</p>
+        </article>
+
+        <article class="devices-stat-card devices-stat-card--expiry">
+          <h2 class="devices-stat-label">Expiry Date</h2>
+          <p class="devices-stat-value mono devices-stat-value--date">{% if subscription and subscription.expires_at %}{{ subscription.expires_at|date:"d M Y" }}{% else %}—{% endif %}</p>
+          <p class="devices-stat-meta">Offline grace: {{ subscription.offline_grace_days|default:7 }} days</p>
+        </article>
+      </section>
+      {% endwith %}
+
+      <section class="devices-section-card" aria-labelledby="registered-devices-heading">
+        <div class="devices-section-head">
+          <h2 id="registered-devices-heading" class="devices-section-title">Registered Devices</h2>
+          <span class="devices-section-count">{{ devices|length }} total</span>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="id_password">Password</label>
-          <input id="id_password" type="password" name="password" class="form-input" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-      </form>
-    </div>
-    {% else %}
-    <div class="admin-stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-      <div class="admin-stat-card">
-        <div class="admin-stat-label">Active Devices</div>
-        <div class="admin-stat-value mono">{{ active_count }} / {{ max_devices }}</div>
-        <div class="admin-stat-meta">Maximum allowed on your plan</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="admin-stat-label">Subscription Status</div>
-        <div class="admin-stat-value">{{ subscription.effective_status|default:"NONE" }}</div>
-        <div class="admin-stat-meta">{{ subscription.product_code|default:"NEXTORA_MINI_POS" }}</div>
-      </div>
-      <div class="admin-stat-card">
-        <div class="admin-stat-label">Expiry Date</div>
-        <div class="admin-stat-value mono" style="font-size:22px;">{% if subscription and subscription.expires_at %}{{ subscription.expires_at|date:"d M Y" }}{% else %}—{% endif %}</div>
-        <div class="admin-stat-meta">Offline grace: {{ subscription.offline_grace_days|default:7 }} days</div>
-      </div>
-    </div>
 
-    <div class="admin-table-card">
-      <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
-        <h2 style="font-size:15px; font-weight:600; margin:0;">Registered Devices</h2>
-      </div>
-      <div class="admin-table-scroll">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Device</th>
-              <th>Platform</th>
-              <th>App</th>
-              <th>Registered</th>
-              <th>Last active</th>
-              <th>Status</th>
-              <th class="align-right">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for d in devices %}
-            <tr class="admin-table-row">
-              <td>
-                <div class="admin-cell-primary">{{ d.device_name|default:"Android Device" }}</div>
-                <div class="admin-cell-meta mono">{{ d.installation_id }}</div>
-              </td>
-              <td>{{ d.platform }}</td>
-              <td class="mono">{{ d.app_version|default:"—" }}</td>
-              <td class="mono">{{ d.registered_at|date:"d M Y H:i" }}</td>
-              <td class="mono">{{ d.last_seen_at|date:"d M Y H:i" }}</td>
-              <td>
-                <span class="admin-status admin-status--{{ d.status|lower }}">
-                  <span class="admin-status-dot"></span>
-                  <span>{{ d.get_status_display }}</span>
-                </span>
-              </td>
-              <td class="align-right">
-                {% if d.status == 'ACTIVE' %}
-                <form method="POST" style="display:inline;" onsubmit="return confirm('Remove {{ d.device_name|escapejs }}? It will be signed out on its next server check.');">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="remove_device">
-                  <input type="hidden" name="device_uuid" value="{{ d.device_uuid }}">
-                  <button type="submit" class="btn btn-sm btn-secondary">Remove device</button>
-                </form>
-                {% else %}
-                <span class="admin-cell-meta">{{ d.revoked_at|date:"d M Y"|default:"Inactive" }}</span>
-                {% endif %}
-              </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7" class="admin-empty-cell">No devices registered yet. Log in on Nextora Mini POS to activate your first device.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+        {% if devices %}
+        <!-- Mobile Card Layout (< 768px) -->
+        <div class="devices-card-list" role="list">
+          {% for d in devices %}
+          <article class="device-card" role="listitem">
+            <div class="device-card-head">
+              <h3 class="device-card-name">{{ d.device_name|default:"Android Device" }}</h3>
+              <span class="devices-status devices-status--{{ d.status|lower }}">
+                <span class="devices-status-dot" aria-hidden="true"></span>
+                <span>{{ d.get_status_display }}</span>
+              </span>
+            </div>
+
+            <dl class="device-card-specs">
+              <div class="device-spec-item">
+                <dt class="device-spec-label">Platform</dt>
+                <dd class="device-spec-value">{% if d.platform|upper == "IOS" %}iOS{% else %}{{ d.platform|title }}{% endif %}</dd>
+              </div>
+              <div class="device-spec-item">
+                <dt class="device-spec-label">App Version</dt>
+                <dd class="device-spec-value mono">{{ d.app_version|default:"—" }}</dd>
+              </div>
+            </dl>
+
+            <dl class="device-card-dates">
+              <div class="device-date-row">
+                <dt>Registered</dt>
+                <dd class="mono">{{ d.registered_at|date:"d M Y, H:i" }}</dd>
+              </div>
+              <div class="device-date-row">
+                <dt>Last Active</dt>
+                <dd class="mono">{{ d.last_seen_at|date:"d M Y, H:i" }}</dd>
+              </div>
+            </dl>
+
+            <div class="device-id-box">
+              <div class="device-id-content">
+                <span class="device-id-label">Device ID</span>
+                <span class="device-id-value" data-device-id="{{ d.installation_id }}">{{ d.installation_id }}</span>
+              </div>
+              <button
+                type="button"
+                class="device-copy-btn"
+                data-copy-id="{{ d.installation_id }}"
+                aria-label="Copy device ID {{ d.installation_id }}"
+              >
+                <svg class="devices-icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+
+            <div class="device-card-actions">
+              {% if d.status == 'ACTIVE' %}
+              <form method="POST" class="device-remove-form" data-confirm-remove="{{ d.device_name|default:'this device' }}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove_device">
+                <input type="hidden" name="device_uuid" value="{{ d.device_uuid }}">
+                <button type="submit" class="btn btn-secondary device-remove-btn">Remove device</button>
+              </form>
+              {% else %}
+              <span class="device-inactive-meta">{% if d.revoked_at %}Inactive since {{ d.revoked_at|date:"d M Y" }}{% else %}Inactive{% endif %}</span>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <!-- Tablet & Desktop Table Layout (>= 768px) -->
+        <div class="devices-table-wrap">
+          <div class="devices-table-scroll">
+            <table class="devices-table">
+              <thead>
+                <tr>
+                  <th scope="col">Device</th>
+                  <th scope="col">Platform</th>
+                  <th scope="col">App Version</th>
+                  <th scope="col">Registered</th>
+                  <th scope="col">Last Active</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="align-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in devices %}
+                <tr>
+                  <td>
+                    <div class="devices-table-name">{{ d.device_name|default:"Android Device" }}</div>
+                    <div class="devices-table-id-row">
+                      <span class="devices-table-id" data-device-id="{{ d.installation_id }}">{{ d.installation_id }}</span>
+                      <button
+                        type="button"
+                        class="device-copy-btn device-copy-btn--inline"
+                        data-copy-id="{{ d.installation_id }}"
+                        aria-label="Copy device ID {{ d.installation_id }}"
+                        title="Copy device ID"
+                      >
+                        <svg class="devices-icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                  <td class="devices-table-nowrap">{% if d.platform|upper == "IOS" %}iOS{% else %}{{ d.platform|title }}{% endif %}</td>
+                  <td class="mono devices-table-nowrap">{{ d.app_version|default:"—" }}</td>
+                  <td class="mono devices-table-date">{{ d.registered_at|date:"d M Y, H:i" }}</td>
+                  <td class="mono devices-table-date">{{ d.last_seen_at|date:"d M Y, H:i" }}</td>
+                  <td class="devices-table-nowrap">
+                    <span class="devices-status devices-status--{{ d.status|lower }}">
+                      <span class="devices-status-dot" aria-hidden="true"></span>
+                      <span>{{ d.get_status_display }}</span>
+                    </span>
+                  </td>
+                  <td class="align-right">
+                    {% if d.status == 'ACTIVE' %}
+                    <form method="POST" class="device-remove-form" data-confirm-remove="{{ d.device_name|default:'this device' }}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="remove_device">
+                      <input type="hidden" name="device_uuid" value="{{ d.device_uuid }}">
+                      <button type="submit" class="btn btn-secondary device-remove-btn">Remove device</button>
+                    </form>
+                    {% else %}
+                    <span class="device-inactive-meta">{{ d.revoked_at|date:"d M Y"|default:"Inactive" }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% else %}
+        <div class="devices-empty">
+          <div class="devices-empty-icon" aria-hidden="true">
+            <svg class="devices-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
+          </div>
+          <p class="devices-empty-title">No devices registered yet</p>
+          <p class="devices-empty-sub">Log in on Nextora Mini POS to activate your first device.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <div id="copy-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      {% endif %}
     </div>
-    {% endif %}
-  </div>
+  </main>
+
+  <script>
+    (function () {
+      const COPY_ICON = '<svg class="devices-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+      const CHECK_ICON = '<svg class="devices-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      // Insert safe line-break opportunities after hyphens in mobile Device IDs so they wrap cleanly by segment.
+      document.querySelectorAll('.device-id-value[data-device-id]').forEach(function (el) {
+        const raw = el.getAttribute('data-device-id') || '';
+        const parts = raw.split('-');
+        if (parts.length > 1) {
+          el.textContent = '';
+          parts.forEach(function (part, idx) {
+            el.appendChild(document.createTextNode(idx < parts.length - 1 ? part + '-' : part));
+            if (idx < parts.length - 1) {
+              el.appendChild(document.createElement('wbr'));
+            }
+          });
+        }
+      });
+
+      // Fallback copy helper for older, non-secure, or restricted clipboard contexts
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.top = '-9999px';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.focus();
+          area.select();
+          try {
+            const ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            ok ? resolve() : reject(new Error('Copy command failed'));
+          } catch (err) {
+            document.body.removeChild(area);
+            reject(err);
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return legacyCopy(text);
+          });
+        }
+        return legacyCopy(text);
+      }
+
+      const liveRegion = document.getElementById('copy-live-region');
+
+      document.querySelectorAll('[data-copy-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const value = btn.getAttribute('data-copy-id') || '';
+          const labelEl = btn.querySelector('.copy-label');
+          const iconEl = btn.querySelector('svg');
+          copyText(value).then(function () {
+            btn.classList.add('is-copied');
+            if (labelEl) labelEl.textContent = 'Copied';
+            if (iconEl) iconEl.outerHTML = CHECK_ICON;
+            if (liveRegion) liveRegion.textContent = 'Device ID copied to clipboard';
+            window.setTimeout(function () {
+              btn.classList.remove('is-copied');
+              if (labelEl) labelEl.textContent = 'Copy';
+              const currentIcon = btn.querySelector('svg');
+              if (currentIcon) currentIcon.outerHTML = COPY_ICON;
+            }, 1800);
+          }).catch(function () {
+            if (liveRegion) liveRegion.textContent = 'Could not copy device ID';
+          });
+        });
+      });
+
+      // Preserve device removal confirmation
+      document.querySelectorAll('form[data-confirm-remove]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          const name = form.getAttribute('data-confirm-remove') || 'this device';
+          if (!window.confirm('Remove ' + name + '? It will be signed out on its next server check.')) {
+            event.preventDefault();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
