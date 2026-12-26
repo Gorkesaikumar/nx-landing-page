@@ -239,3 +239,50 @@ class ServerManagedAccountLicensingTests(TestCase):
         self.assertEqual(sub.expires_at, leg_lic.expires_at)
         # Legacy record preserved untouched
         self.assertTrue(License.objects.filter(pk=leg_lic.pk).exists())
+
+    def test_paid_order_auto_creates_subscription_idempotently(self):
+        from apps.accounts.services import ensure_subscription_for_paid_order
+        from apps.orders.models import Order
+        from apps.products.models import Product, ProductPackage
+
+        prod = Product.objects.create(name='Nextora POS', slug='nextora-pos-test', is_active=True)
+        pkg = ProductPackage.objects.create(
+            product=prod,
+            name='Standard 1-Year',
+            slug='standard-1-year-test',
+            included_machine_title='58mm Printer',
+            original_price='8000.00',
+            promotional_price='5499.00',
+            gst_percentage='18.00',
+            is_active=True,
+        )
+        pending_order = Order.objects.create(
+            order_id=Order.generate_order_id(),
+            customer=self.customer,
+            package=pkg,
+            package_name=pkg.name,
+            included_machine_title=pkg.included_machine_title,
+            status='PENDING_PAYMENT',
+            base_amount='4660.17',
+            tax_amount='838.83',
+            total_amount='5499.00',
+            house_flat_no='1-2',
+            street_area='Main Rd',
+            city='Hyderabad',
+            district='Hyderabad',
+            state='Telangana',
+            pincode='500001',
+        )
+        self.assertIsNone(ensure_subscription_for_paid_order(pending_order))
+
+        pending_order.status = 'PAID'
+        pending_order.paid_at = timezone.now()
+        pending_order.save(update_fields=['status', 'paid_at'])
+
+        s1 = ensure_subscription_for_paid_order(pending_order)
+        s2 = ensure_subscription_for_paid_order(pending_order)
+        self.assertIsNotNone(s1)
+        self.assertEqual(s1.pk, s2.pk)
+        self.assertEqual(s1.status, 'ACTIVE')
+        self.assertEqual(s1.max_devices, 3)
+        self.assertEqual(s1.user, self.user)

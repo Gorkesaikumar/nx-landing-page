@@ -234,6 +234,14 @@ def run_post_payment_side_effects(order: Order, request=None, actor: str = 'Cash
     except Exception:
         logger.exception("LICENCE_ISSUANCE_FAILED: order=%s (recoverable via reconciliation)", order.order_id)
 
+    try:
+        from apps.accounts.services import ensure_subscription_for_paid_order
+        sub_obj = ensure_subscription_for_paid_order(order, actor=actor)
+        if sub_obj:
+            logger.info("SUBSCRIPTION_ENSURED: order=%s sub_id=%s", order.order_id, sub_obj.subscription_uuid)
+    except Exception:
+        logger.exception("SUBSCRIPTION_ISSUANCE_FAILED: order=%s (recoverable via reconciliation)", order.order_id)
+
     if dispatch_capi:
         try:
             MetaCAPIService().send_purchase_event(order, request=request)

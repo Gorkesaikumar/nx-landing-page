@@ -380,6 +380,56 @@ def verify_device_challenge(user, challenge_id: str, nonce: str, signature_b64: 
         return True, {'success': True, 'verified': True, 'device': serialize_device(dev)}, 200
 
 
+def ensure_subscription_for_paid_order(order, actor: str = 'Cashfree Verified') -> Optional[POSSubscription]:
+    """
+    Idempotently creates or links a server-managed POSSubscription (max 3 devices)
+    ONLY when an order is confirmed PAID or fulfilled.
+    Never activates subscriptions for PENDING or FAILED orders.
+    """
+    paid_states = {'PAID', 'PROCESSING', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'}
+    if not order or (order.status or '').upper() not in paid_states:
+        return None
+
+    with transaction.atomic():
+        existing = POSSubscription.objects.select_for_update().filter(order=order).first()
+        if existing:
+            return existing
+
+        profile = CustomerProfile.objects.select_related('user').filter(customer=order.customer).first()
+        user = profile.user if profile else None
+        now = order.paid_at or timezone.now()
+        duration_days = 365
+        pkg = getattr(order, 'package', None)
+        prod = pkg.product if (pkg and getattr(pkg, 'product_id', None)) else None
+
+        sub = POSSubscription.objects.create(
+            customer=order.customer,
+            user=user,
+            product=prod,
+            package=pkg,
+            order=order,
+            product_code='NEXTORA_MINI_POS',
+            starts_at=now,
+            expires_at=now + timedelta(days=duration_days),
+            status='ACTIVE',
+            max_devices=3,
+            offline_grace_days=DEFAULT_OFFLINE_GRACE_DAYS,
+            notes=f'Auto-created from paid order {order.order_id}',
+        )
+        AccountAuditLog.objects.create(
+            user=user,
+            event_type='SUBSCRIPTION_RENEWED',
+            actor=actor,
+            metadata={
+                'order_id': order.order_id,
+                'subscription_id': str(sub.subscription_uuid),
+                'expires_at': sub.expires_at.isoformat(),
+                'max_devices': sub.max_devices,
+            },
+        )
+        return sub
+
+
 def serialize_device(dev: RegisteredDevice) -> dict:
     return {
         'id': dev.device_uuid,
