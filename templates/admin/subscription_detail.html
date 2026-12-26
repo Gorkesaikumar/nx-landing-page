@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ sub.customer.full_name }} — Subscription detail — Nextora POS Admin</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/logo-original.jpg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+
+  <!-- Shared Left Sidebar -->
+  {% include "admin/_sidebar.html" %}
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button type="button" class="admin-menu-btn" id="btn-admin-menu" aria-label="Toggle sidebar" aria-controls="admin-sidebar" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <a href="/admin-portal/accounts/" style="font-size:12px; color:var(--color-text-muted); text-decoration:none;">&larr; Back to Subscriptions &amp; devices</a>
+          <h1 class="admin-page-title">{{ sub.customer.full_name }}</h1>
+          <p class="admin-page-sub mono">Subscription {{ sub.subscription_uuid }}</p>
+        </div>
+      </div>
+
+      {% if can_manage_accounts %}
+      <div class="admin-topbar-actions">
+        <form method="POST" action="{% url 'admin_accounts_dashboard' %}" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="renew_subscription">
+          <input type="hidden" name="subscription_uuid" value="{{ sub.subscription_uuid }}">
+          <input type="hidden" name="next" value="{% url 'admin_subscription_detail' sub.subscription_uuid %}">
+          <button type="submit" class="btn btn-sm btn-primary">Extend +1 year</button>
+        </form>
+        <form method="POST" action="{% url 'admin_accounts_dashboard' %}" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle_suspend">
+          <input type="hidden" name="subscription_uuid" value="{{ sub.subscription_uuid }}">
+          <input type="hidden" name="next" value="{% url 'admin_subscription_detail' sub.subscription_uuid %}">
+          <button type="submit" class="btn btn-sm btn-secondary">{% if sub.status == 'SUSPENDED' %}Reactivate subscription{% else %}Suspend subscription{% endif %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </header>
+
+    {% if messages %}
+    <div class="admin-messages">
+      {% for msg in messages %}
+      <div class="admin-alert {% if msg.tags == 'success' %}admin-alert--success{% else %}admin-alert--error{% endif %}" role="status">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Customer & Subscription Cards -->
+    <div class="admin-detail-grid-2">
+      <section class="admin-table-card" style="padding:18px;">
+        <h2 style="font-size:14px; font-weight:600; margin:0 0 14px;">Customer information</h2>
+        <div class="admin-kv-list">
+          <div class="admin-kv-label">Customer name</div>
+          <div class="admin-kv-value">{{ sub.customer.full_name }}</div>
+          <div class="admin-kv-label">Username</div>
+          <div class="admin-kv-value mono">{{ sub.user.username|default:"Not linked" }}</div>
+          <div class="admin-kv-label">Email</div>
+          <div class="admin-kv-value">{{ sub.customer.email }}</div>
+          <div class="admin-kv-label">Registered mobile</div>
+          <div class="admin-kv-value mono">+91 {{ sub.customer.mobile_number }}</div>
+        </div>
+      </section>
+
+      <section class="admin-table-card" style="padding:18px;">
+        <h2 style="font-size:14px; font-weight:600; margin:0 0 14px;">Subscription information</h2>
+        <div class="admin-kv-list">
+          <div class="admin-kv-label">Subscription ID</div>
+          <div class="admin-kv-value mono">{{ sub.subscription_uuid }}</div>
+          <div class="admin-kv-label">Package</div>
+          <div class="admin-kv-value">{{ sub.package.name|default:"Nextora Mini POS" }}</div>
+          <div class="admin-kv-label">Purchase reference</div>
+          <div class="admin-kv-value mono">{{ sub.order.order_id|default:"Admin issued" }}</div>
+          <div class="admin-kv-label">Payment status</div>
+          <div class="admin-kv-value">{{ payment.payment_status|default:"—" }}</div>
+          <div class="admin-kv-label">Status</div>
+          <div class="admin-kv-value">
+            <span class="admin-status admin-status--{{ sub.effective_status|lower }}">
+              <span class="admin-status-dot"></span>
+              <span>{{ sub.effective_status }}</span>
+            </span>
+          </div>
+          <div class="admin-kv-label">Start date</div>
+          <div class="admin-kv-value mono">{{ sub.starts_at|date:"d M Y H:i" }}</div>
+          <div class="admin-kv-label">Expiry date</div>
+          <div class="admin-kv-value mono">{{ sub.expires_at|date:"d M Y H:i"|default:"No expiry" }}</div>
+          <div class="admin-kv-label">Devices</div>
+          <div class="admin-kv-value mono">{{ active_device_count }} / {{ sub.max_devices }} active ({{ sub.offline_grace_days }}d offline grace)</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Registered Devices -->
+    <section class="admin-table-card" id="devices" style="margin-bottom:20px;">
+      <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+        <h2 style="font-size:14px; font-weight:600; margin:0;">Registered devices ({{ active_device_count }} / {{ sub.max_devices }})</h2>
+      </div>
+      <div class="admin-table-scroll">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Device name</th>
+              <th>Platform</th>
+              <th>Installation ID</th>
+              <th>Registered date</th>
+              <th>Last seen</th>
+              <th>Status</th>
+              <th class="align-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dev in devices %}
+            <tr class="admin-table-row">
+              <td>{{ dev.device_name|default:"Android Terminal" }}</td>
+              <td class="mono">{{ dev.platform }}</td>
+              <td class="mono">{{ dev.installation_id }}</td>
+              <td class="mono">{{ dev.registered_at|date:"d M Y H:i" }}</td>
+              <td class="mono">{{ dev.last_seen_at|date:"d M Y H:i" }}</td>
+              <td>
+                <span class="admin-status admin-status--{{ dev.status|lower }}">
+                  <span class="admin-status-dot"></span>
+                  <span>{{ dev.get_status_display }}</span>
+                </span>
+              </td>
+              <td class="align-right">
+                {% if dev.status == 'ACTIVE' and can_manage_accounts %}
+                <div class="admin-row-actions">
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="openDetailTransferModal('{{ dev.device_uuid }}', '{{ dev.installation_id|escapejs }}')">Transfer</button>
+                  <form method="POST" action="{% url 'admin_accounts_dashboard' %}" style="display:inline;" onsubmit="return confirm('Revoke {{ dev.installation_id|escapejs }}?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="revoke_device">
+                    <input type="hidden" name="device_uuid" value="{{ dev.device_uuid }}">
+                    <input type="hidden" name="next" value="{% url 'admin_subscription_detail' sub.subscription_uuid %}">
+                    <button type="submit" class="btn btn-sm btn-secondary">Revoke</button>
+                  </form>
+                </div>
+                {% else %}
+                <span class="admin-cell-meta">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="admin-empty-cell">No devices registered on this subscription yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Security & History Panels -->
+    <div class="admin-detail-grid-2">
+      <section class="admin-table-card">
+        <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+          <h2 style="font-size:14px; font-weight:600; margin:0;">Renewal history</h2>
+        </div>
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>Actor</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in renewal_history %}
+              <tr class="admin-table-row"><td class="mono">{{ log.actor }}</td><td class="mono">{{ log.created_at|date:"d M Y H:i" }}</td></tr>
+              {% empty %}
+              <tr><td colspan="2" class="admin-empty-cell">No renewals logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-table-card">
+        <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+          <h2 style="font-size:14px; font-weight:600; margin:0;">Device revocation &amp; replacement history</h2>
+        </div>
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>Event</th><th>Device</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in device_history %}
+              <tr class="admin-table-row"><td>{{ log.get_event_type_display }}</td><td class="mono">{{ log.installation_id|default:"—" }}</td><td class="mono">{{ log.created_at|date:"d M Y H:i" }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="admin-empty-cell">No device events recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="admin-detail-grid-2">
+      <section class="admin-table-card">
+        <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+          <h2 style="font-size:14px; font-weight:600; margin:0;">Login history</h2>
+        </div>
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>Event</th><th>IP</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in login_history %}
+              <tr class="admin-table-row"><td>{{ log.get_event_type_display }}</td><td class="mono">{{ log.ip_address|default:"—" }}</td><td class="mono">{{ log.created_at|date:"d M Y H:i" }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="admin-empty-cell">No logins recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-table-card">
+        <div class="admin-card-head" style="padding:14px 16px; border-bottom:1px solid var(--color-border);">
+          <h2 style="font-size:14px; font-weight:600; margin:0;">Failed login attempts</h2>
+        </div>
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead><tr><th>Event</th><th>IP</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for log in failed_logins %}
+              <tr class="admin-table-row"><td>{{ log.get_event_type_display }}</td><td class="mono">{{ log.ip_address|default:"—" }}</td><td class="mono">{{ log.created_at|date:"d M Y H:i" }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="admin-empty-cell">No failed login attempts.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Transfer Device Modal -->
+<div id="detail-transfer-modal" class="checkout-modal-overlay" onclick="if(event.target === this) this.classList.remove('active');">
+  <div class="checkout-modal-box" style="max-width:440px;">
+    <div class="modal-header-bar">
+      <h3>Transfer registered device</h3>
+      <button type="button" class="modal-close-btn" onclick="document.getElementById('detail-transfer-modal').classList.remove('active')" aria-label="Close modal">&times;</button>
+    </div>
+    <form method="POST" action="{% url 'admin_accounts_dashboard' %}" class="modal-body">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="transfer_device">
+      <input type="hidden" name="device_uuid" id="detail-transfer-uuid">
+      <input type="hidden" name="next" value="{% url 'admin_subscription_detail' sub.subscription_uuid %}">
+      <p style="font-size:13px; color:var(--color-text-secondary); margin-bottom:12px;">
+        Replacing device: <strong class="mono" id="detail-transfer-old"></strong>
+      </p>
+      <div class="form-group">
+        <label class="form-label">New device Installation ID *</label>
+        <input type="text" name="new_installation_id" class="form-input mono" placeholder="e.g. NM-M-XXXX-XXXX-XXXX" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Device label</label>
+        <input type="text" name="device_name" class="form-input" placeholder="e.g. Counter Phone 2">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Confirm device transfer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openDetailTransferModal(uuid, oldInstall) {
+  document.getElementById('detail-transfer-uuid').value = uuid;
+  document.getElementById('detail-transfer-old').textContent = oldInstall;
+  document.getElementById('detail-transfer-modal').classList.add('active');
+}
+</script>
+</body>
+</html>

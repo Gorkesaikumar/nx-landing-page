@@ -286,3 +286,181 @@ class ServerManagedAccountLicensingTests(TestCase):
         self.assertEqual(s1.status, 'ACTIVE')
         self.assertEqual(s1.max_devices, 3)
         self.assertEqual(s1.user, self.user)
+
+
+class AdminPortalSidebarAndLegacyRemovalTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin = User.objects.create_superuser(
+            username='portaladmin',
+            email='admin@nextora.local',
+            password='AdminStrongPassword!2026',
+        )
+        self.staff_readonly = User.objects.create_user(
+            username='readonlystaff',
+            email='ro@nextora.local',
+            password='StaffStrongPassword!2026',
+            is_staff=True,
+        )
+        self.customer = Customer.objects.create(
+            full_name='Sai Bistro',
+            mobile_number='9123456789',
+            email='saibistro@example.com',
+        )
+        self.cust_user = User.objects.create_user(
+            username='saibistro',
+            email='saibistro@example.com',
+            password='CustStrongPassword!2026',
+            first_name='Sai Bistro',
+        )
+        CustomerProfile.objects.create(
+            user=self.cust_user,
+            customer=self.customer,
+            registered_mobile='9123456789',
+        )
+        now = timezone.now()
+        self.sub = POSSubscription.objects.create(
+            customer=self.customer,
+            user=self.cust_user,
+            product_code='NEXTORA_MINI_POS',
+            starts_at=now,
+            expires_at=now + timedelta(days=365),
+            status='ACTIVE',
+            max_devices=3,
+            offline_grace_days=7,
+        )
+        self.device = RegisteredDevice.objects.create(
+            customer=self.customer,
+            subscription=self.sub,
+            installation_id='NM-M-ADMN-1111-2222',
+            device_name='Front Counter',
+            platform='ANDROID',
+            status='ACTIVE',
+        )
+        self.legacy_lic = License.objects.create(
+            license_key='NXMV-HIST-9999-8888',
+            customer=self.customer,
+            product_code='NEXTORA_MINI_POS',
+            status='ACTIVE',
+            max_devices=1,
+            expires_at=now + timedelta(days=300),
+        )
+        self.client.force_login(self.admin)
+
+    def test_consistent_shared_sidebar_and_no_legacy_nav_across_all_admin_routes(self):
+        routes = [
+            ('/admin-portal/?view=orders', 'href="/admin-portal/?view=orders" class="admin-nav-item active"'),
+            ('/admin-portal/?view=members', 'href="/admin-portal/?view=members" class="admin-nav-item active"'),
+            ('/admin-portal/?view=pending', 'href="/admin-portal/?view=pending" class="admin-nav-item active"'),
+            ('/admin-portal/?view=shipped', 'href="/admin-portal/?view=shipped" class="admin-nav-item active"'),
+            ('/admin-portal/packages/', 'href="/admin-portal/packages/" class="admin-nav-item active"'),
+            ('/admin-portal/accounts/', 'href="/admin-portal/accounts/" class="admin-nav-item active"'),
+            (f'/admin-portal/accounts/{self.sub.subscription_uuid}/', 'href="/admin-portal/accounts/" class="admin-nav-item active"'),
+        ]
+        required_nav_items = [
+            'All orders',
+            'Purchased members',
+            'Pending dispatch',
+            'Shipped',
+            'Packages',
+            'Subscriptions &amp; devices',
+            'Export CSV',
+            'View storefront',
+            'Django admin',
+            'id="btn-admin-menu"',
+            'id="admin-sidebar-backdrop"',
+        ]
+        forbidden_legacy_items = [
+            '/admin-portal/licensing/',
+            'Central licences',
+            'Issue licence',
+            'Download .lic',
+            'Detach device',
+            'Legacy licences',
+        ]
+        for url, expected_active in routes:
+            with self.subTest(url=url):
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200)
+                html = resp.content.decode('utf-8')
+                self.assertIn(expected_active, html)
+                for item in required_nav_items:
+                    self.assertIn(item, html)
+                for legacy in forbidden_legacy_items:
+                    self.assertNotIn(legacy, html)
+
+    def test_legacy_licensing_url_redirects_and_blocks_post_while_preserving_data(self):
+        get_resp = self.client.get('/admin-portal/licensing/')
+        self.assertEqual(get_resp.status_code, 302)
+        self.assertEqual(get_resp['Location'], '/admin-portal/accounts/')
+
+        post_resp = self.client.post('/admin-portal/licensing/', {'action': 'issue'})
+        self.assertEqual(post_resp.status_code, 410)
+
+        # Historical legacy licence record remains completely preserved
+        self.assertTrue(License.objects.filter(pk=self.legacy_lic.pk).exists())
+
+    def test_accounts_filters_search_detail_and_actions(self):
+        # Search by subscription ID & filter
+        r_search = self.client.get(f'/admin-portal/accounts/?status=ACTIVE&q={self.sub.subscription_uuid}')
+        self.assertEqual(r_search.status_code, 200)
+        self.assertContains(r_search, 'Sai Bistro')
+        self.assertContains(r_search, 'saibistro')
+
+        # Detail view contains required sections and zero secrets
+        r_detail = self.client.get(f'/admin-portal/accounts/{self.sub.subscription_uuid}/')
+        self.assertEqual(r_detail.status_code, 200)
+        self.assertContains(r_detail, 'Customer information')
+        self.assertContains(r_detail, 'Subscription information')
+        self.assertContains(r_detail, 'NM-M-ADMN-1111-2222')
+        self.assertContains(r_detail, 'Login history')
+        self.assertContains(r_detail, 'Failed login attempts')
+        self.assertNotContains(r_detail, 'CustStrongPassword!2026')
+
+        # Transfer device atomically
+        tr = self.client.post('/admin-portal/accounts/', {
+            'action': 'transfer_device',
+            'device_uuid': self.device.device_uuid,
+            'new_installation_id': 'NM-M-NEWD-3333-4444',
+            'device_name': 'New Counter Phone',
+        })
+        self.assertEqual(tr.status_code, 302)
+        self.device.refresh_from_db()
+        self.assertEqual(self.device.status, 'REPLACED')
+        self.assertTrue(RegisteredDevice.objects.filter(subscription=self.sub, installation_id='NM-M-NEWD-3333-4444', status='ACTIVE').exists())
+        self.assertTrue(AccountAuditLog.objects.filter(event_type='DEVICE_TRANSFERRED').exists())
+
+        # Suspend & reactivate
+        self.client.post('/admin-portal/accounts/', {
+            'action': 'toggle_suspend',
+            'subscription_uuid': self.sub.subscription_uuid,
+        })
+        self.sub.refresh_from_db()
+        self.assertEqual(self.sub.status, 'SUSPENDED')
+
+        self.client.post('/admin-portal/accounts/', {
+            'action': 'toggle_suspend',
+            'subscription_uuid': self.sub.subscription_uuid,
+        })
+        self.sub.refresh_from_db()
+        self.assertEqual(self.sub.status, 'ACTIVE')
+
+        # Extend +1 yr
+        old_exp = self.sub.expires_at
+        self.client.post('/admin-portal/accounts/', {
+            'action': 'renew_subscription',
+            'subscription_uuid': self.sub.subscription_uuid,
+            'duration_days': 365,
+        })
+        self.sub.refresh_from_db()
+        self.assertGreater(self.sub.expires_at, old_exp)
+
+    def test_readonly_staff_cannot_mutate_accounts(self):
+        self.client.force_login(self.staff_readonly)
+        resp = self.client.post('/admin-portal/accounts/', {
+            'action': 'toggle_suspend',
+            'subscription_uuid': self.sub.subscription_uuid,
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.sub.refresh_from_db()
+        self.assertEqual(self.sub.status, 'ACTIVE')

@@ -3304,6 +3304,48 @@ button, input, select, textarea {
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 22, 0.36);
+  z-index: 1990;
+}
+
+.admin-sidebar-backdrop.is-open {
+  display: block;
+}
+
+.admin-stats-grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.admin-detail-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-kv-list {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 8px 12px;
+  font-size: 13px;
+}
+
+.admin-kv-label {
+  color: var(--color-text-muted);
+}
+
+.admin-kv-value {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  word-break: break-word;
 }
 
 .admin-brand {
@@ -3914,9 +3956,18 @@ button, input, select, textarea {
   font-size: 13px;
 }
 
+@media (max-width: 1200px) {
+  .admin-stats-grid--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1100px) {
   .admin-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-detail-grid-2 {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -3924,11 +3975,13 @@ button, input, select, textarea {
   .admin-sidebar {
     position: fixed;
     left: -260px;
+    top: 0;
     z-index: 2000;
     transition: left var(--duration-normal) var(--ease-out);
   }
   .admin-sidebar.is-open {
     left: 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
   }
   .admin-menu-btn {
     display: inline-flex;

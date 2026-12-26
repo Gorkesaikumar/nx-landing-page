@@ -23,7 +23,11 @@ from apps.products.views import PricingAPIView
 from apps.payments.views import CashfreeWebhookAPIView, SimulatePaymentAPIView
 from apps.licensing.admin_views import AdminLicensingDashboardView
 from apps.licensing.portal_views import CustomerLicencePortalView
-from apps.accounts.portal_views import AdminAccountsDashboardView, CustomerDevicesPortalView
+from apps.accounts.portal_views import (
+    AdminAccountsDashboardView,
+    AdminSubscriptionDetailView,
+    CustomerDevicesPortalView,
+)
 from apps.licensing.views import (
     LicensingActivateAPIView,
     LicensingCheckRenewalAPIView,
@@ -53,6 +57,7 @@ urlpatterns = [
     path('admin-portal/orders/<str:order_id>/detail/', AdminOrderDetailAPIView.as_view(), name='admin_order_detail'),
     path('admin-portal/packages/', AdminPackagesDashboardView.as_view(), name='admin_packages_dashboard'),
     path('admin-portal/accounts/', AdminAccountsDashboardView.as_view(), name='admin_accounts_dashboard'),
+    path('admin-portal/accounts/<str:subscription_uuid>/', AdminSubscriptionDetailView.as_view(), name='admin_subscription_detail'),
     path('admin-portal/licensing/', AdminLicensingDashboardView.as_view(), name='admin_licensing_dashboard'),
     path('admin-portal/', AdminOrderDashboardView.as_view(), name='admin_dashboard'),
     path('admin-portal/invoice/<str:order_id>/', AdminPrintInvoiceView.as_view(), name='admin_print_invoice'),

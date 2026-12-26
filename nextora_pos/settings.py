@@ -98,6 +98,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.products.context_processors.product_pricing_context',
+                'apps.accounts.context_processors.admin_portal_context',
             ],
         },
     },
